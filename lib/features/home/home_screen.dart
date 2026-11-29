@@ -12,6 +12,7 @@ import 'package:bloxie/features/settings/settings_screen.dart';
 import 'package:bloxie/features/shop/shop_screen.dart';
 import 'package:bloxie/features/stats/bloc/stats_cubit.dart';
 import 'package:bloxie/features/stats/stats_screen.dart';
+import 'package:bloxie/services/storage/prefs_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,9 +42,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) sl<DailyRewardCubit>().refresh();
   }
 
-  void _push(Widget screen) =>
-      Navigator.of(context)
-          .push<void>(MaterialPageRoute<void>(builder: (_) => screen));
+  /// Pushes [screen] and refreshes on return, since a game may have been
+  /// saved or finished meanwhile.
+  Future<void> _push(Widget screen) async {
+    await Navigator.of(context)
+        .push<void>(MaterialPageRoute<void>(builder: (_) => screen));
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _newGame() async {
+    await sl<PrefsRepository>().clearSavedGame();
+    await _push(const GameScreen());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +66,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           final isCompact = Breakpoints.isCompactHeight(size) && !isWide;
           final title = _Title(best: best, isCompact: isCompact || isWide);
           final menu = _Menu(
-            onPlay: () => _push(const GameScreen()),
+            hasSavedGame: sl<PrefsRepository>().savedGame != null,
+            onContinue: () => _push(const GameScreen(resume: true)),
+            onPlay: _newGame,
             onLevels: () => _push(const LevelSelectScreen()),
             onPush: _push,
           );
@@ -144,25 +156,42 @@ class _Title extends StatelessWidget {
 
 class _Menu extends StatelessWidget {
   const _Menu({
+    required this.hasSavedGame,
+    required this.onContinue,
     required this.onPlay,
     required this.onLevels,
     required this.onPush,
   });
 
-  final VoidCallback onPlay;
-  final VoidCallback onLevels;
-  final void Function(Widget screen) onPush;
+  final bool hasSavedGame;
+  final Future<void> Function() onContinue;
+  final Future<void> Function() onPlay;
+  final Future<void> Function() onLevels;
+  final Future<void> Function(Widget screen) onPush;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        FilledButton.icon(
-          onPressed: onPlay,
-          icon: const Icon(Icons.play_arrow_rounded, size: 30),
-          label: const Text('PLAY'),
-        ),
+        if (hasSavedGame) ...[
+          FilledButton.icon(
+            onPressed: onContinue,
+            icon: const Icon(Icons.play_arrow_rounded, size: 30),
+            label: const Text('CONTINUE'),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.tonalIcon(
+            onPressed: onPlay,
+            icon: const Icon(Icons.add_rounded, size: 26),
+            label: const Text('NEW GAME'),
+          ),
+        ] else
+          FilledButton.icon(
+            onPressed: onPlay,
+            icon: const Icon(Icons.play_arrow_rounded, size: 30),
+            label: const Text('PLAY'),
+          ),
         const SizedBox(height: 12),
         FilledButton.tonalIcon(
           onPressed: onLevels,

@@ -37,6 +37,8 @@ class BlockGame extends FlameGame {
     this.onGameOver,
     this.onLevelEnd,
     this.reduceMotion = false,
+    this.resumeFrom,
+    this.onStateCommitted,
     Spawner? spawner,
   }) : session = GameSession(spawner: spawner ?? Spawner());
 
@@ -49,12 +51,20 @@ class BlockGame extends FlameGame {
     this.onGameOver,
     this.onLevelEnd,
     this.reduceMotion = false,
-  }) : session = GameSession.level(level);
+  }) : session = GameSession.level(level),
+       resumeFrom = null,
+       onStateCommitted = null;
 
   final GameSkin skin;
   final AudioService audio;
   final HapticsService haptics;
   final GameSession session;
+
+  /// Classic mode: continue this saved state instead of dealing a new game.
+  final GameState? resumeFrom;
+
+  /// Called after every move, undo or revive so the screen can persist.
+  final void Function(GameState state)? onStateCommitted;
 
   /// Skips screen shake and thins particle bursts.
   final bool reduceMotion;
@@ -110,7 +120,12 @@ class BlockGame extends FlameGame {
 
   @override
   Future<void> onLoad() async {
-    session.start();
+    final saved = resumeFrom;
+    if (saved != null) {
+      session.resume(saved);
+    } else {
+      session.start();
+    }
     painter = BlockPainter(cell: layout.cell, skin: skin);
     final board = BoardComponent(
       skin: skin,
@@ -127,6 +142,7 @@ class BlockGame extends FlameGame {
       _popups,
     ]);
     _syncNotifiers();
+    _syncDanger();
   }
 
   @override
@@ -190,6 +206,7 @@ class BlockGame extends FlameGame {
     if (!outcome.cleared.isEmpty) _playClear(outcome);
     _syncNotifiers();
     _syncDanger();
+    onStateCommitted?.call(session.state);
 
     final levelResult = outcome.levelResult;
     if (levelResult != null) {
@@ -297,6 +314,7 @@ class BlockGame extends FlameGame {
     _syncDanger();
     _gameOverCountdown = -1;
     _syncNotifiers();
+    onStateCommitted?.call(session.state);
     return true;
   }
 

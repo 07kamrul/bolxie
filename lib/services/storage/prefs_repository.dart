@@ -15,6 +15,7 @@ class PrefsRepository {
   static const _reduceMotion = 'reduce_motion';
   static const _music = 'music_on';
   static const _colorBlind = 'color_blind';
+  static const _savedGame = 'saved_game';
   static const _tutorialSeen = 'tutorial_seen';
   static const _adsRemoved = 'ads_removed';
   static const _selectedSkin = 'selected_skin';
@@ -44,6 +45,11 @@ class PrefsRepository {
 
   bool get colorBlindMode => _prefs.getBool(_colorBlind) ?? false;
   Future<void> setColorBlindMode(bool v) => _prefs.setBool(_colorBlind, v);
+
+  /// JSON of an unfinished classic game, or null.
+  String? get savedGame => _prefs.getString(_savedGame);
+  Future<void> setSavedGame(String v) => _prefs.setString(_savedGame, v);
+  Future<void> clearSavedGame() => _prefs.remove(_savedGame);
 
   bool get tutorialSeen => _prefs.getBool(_tutorialSeen) ?? false;
   Future<void> setTutorialSeen(bool v) => _prefs.setBool(_tutorialSeen, v);

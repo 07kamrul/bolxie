@@ -166,6 +166,12 @@ class GameSession {
     );
   }
 
+  /// Continues a saved game from [state] instead of dealing a fresh one.
+  void resume(GameState state) {
+    _undoSnapshot = null;
+    _state = state;
+  }
+
   /// Places tray [slot] with its top-left at ([row], [col]).
   /// Returns null if the move is invalid.
   PlaceOutcome? place(int slot, int row, int col) {

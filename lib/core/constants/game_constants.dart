@@ -22,6 +22,9 @@ abstract final class GameConstants {
   /// Flat bonus for emptying the whole board (classic mode only).
   static const int perfectClearBonus = 300;
 
+  /// Highest valid colour cell value (colorIndex + 1) in a saved board.
+  static const int maxCellColorValue = 32;
+
   // Revive
   static const int reviveAreaSize = 3;
 

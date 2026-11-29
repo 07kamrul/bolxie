@@ -44,4 +44,12 @@ abstract final class ShapesCatalog {
 
   static ShapeDef byId(String id) =>
       all.firstWhere((s) => s.id == id, orElse: () => throw StateError(id));
+
+  /// Like [byId] but returns null instead of throwing.
+  static ShapeDef? find(String id) {
+    for (final s in all) {
+      if (s.id == id) return s;
+    }
+    return null;
+  }
 }

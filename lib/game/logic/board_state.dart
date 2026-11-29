@@ -26,7 +26,16 @@ class BoardState {
     return BoardState._(cells);
   }
 
+  /// Rebuilds a board from [cells], or null if the length is wrong.
+  static BoardState? fromCells(List<int> cells) =>
+      cells.length == GameConstants.cellCount
+      ? BoardState._(List<int>.of(cells))
+      : null;
+
   final List<int> _cells;
+
+  /// Unmodifiable copy of the raw cell values (row-major).
+  List<int> toCells() => List.unmodifiable(_cells);
 
   static int indexOf(int row, int col) => row * GameConstants.gridSize + col;
 

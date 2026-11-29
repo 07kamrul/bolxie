@@ -20,6 +20,7 @@ import 'package:bloxie/game/block_game.dart';
 import 'package:bloxie/game/levels/level_spec.dart';
 import 'package:bloxie/game/levels/levels_catalog.dart';
 import 'package:bloxie/game/logic/game_session.dart';
+import 'package:bloxie/game/logic/game_snapshot.dart';
 import 'package:bloxie/services/ads/ad_service.dart';
 import 'package:bloxie/services/analytics/analytics_service.dart';
 import 'package:bloxie/services/audio/audio_service.dart';
@@ -30,12 +31,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GameScreen extends StatefulWidget {
-  const GameScreen({this.level, super.key});
+  const GameScreen({this.level, this.resume = false, super.key});
 
   /// Level mode: goals, move limits and prefills come from [spec].
-  GameScreen.level(LevelSpec spec, {super.key}) : level = spec;
+  GameScreen.level(LevelSpec spec, {super.key}) : level = spec, resume = false;
 
   final LevelSpec? level;
+
+  /// Classic mode: continue the saved game if one exists.
+  final bool resume;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -61,6 +65,25 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   Timer? _hintTimer;
 
   bool get _isLevelMode => widget.level != null;
+
+  GameState? _loadSavedGame() {
+    final prefs = sl<PrefsRepository>();
+    final raw = prefs.savedGame;
+    if (raw == null) return null;
+    final state = GameSnapshot.decode(raw);
+    // A save that no longer validates is dropped rather than crashing.
+    if (state == null) unawaited(prefs.clearSavedGame());
+    return state;
+  }
+
+  void _persist(GameState state) {
+    final prefs = sl<PrefsRepository>();
+    unawaited(
+      GameSnapshot.shouldSave(state)
+          ? prefs.setSavedGame(GameSnapshot.encode(state))
+          : prefs.clearSavedGame(),
+    );
+  }
 
   void _hint() {
     if (!_hintReady.value) return;
@@ -96,6 +119,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       _game.pauseGame();
     } else {
       _game = BlockGame(
+        resumeFrom: widget.resume ? _loadSavedGame() : null,
+        onStateCommitted: _persist,
         skin: skin,
         audio: sl<AudioService>(),
         haptics: sl<HapticsService>(),
@@ -162,6 +187,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   void _handleGameOver(GameState state) {
     if (!mounted) return;
+    unawaited(sl<PrefsRepository>().clearSavedGame());
     sl<AdService>().recordGameOver();
     if (state.score > _bestAtStart)
       unawaited(sl<AudioService>().play(Sfx.best));
@@ -280,6 +306,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       await sl<AdService>().maybeShowInterstitial();
       if (!mounted) return;
     }
+    unawaited(sl<PrefsRepository>().clearSavedGame());
     _game.restart();
     _beginRun();
     setState(() {
