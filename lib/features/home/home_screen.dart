@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:bloxie/core/services/service_locator.dart';
 import 'package:bloxie/core/theme/app_tokens.dart';
 import 'package:bloxie/core/theme/breakpoints.dart';
 import 'package:bloxie/features/common/brand_logo.dart';
 import 'package:bloxie/features/common/coin_chip.dart';
 import 'package:bloxie/features/common/gradient_scaffold.dart';
+import 'package:bloxie/features/common/pressable_scale.dart';
 import 'package:bloxie/features/daily_reward/bloc/daily_reward_cubit.dart';
 import 'package:bloxie/features/daily_reward/daily_reward_sheet.dart';
 import 'package:bloxie/features/game_screen/game_screen.dart';
@@ -12,9 +15,13 @@ import 'package:bloxie/features/settings/settings_screen.dart';
 import 'package:bloxie/features/shop/shop_screen.dart';
 import 'package:bloxie/features/stats/bloc/stats_cubit.dart';
 import 'package:bloxie/features/stats/stats_screen.dart';
+import 'package:bloxie/services/audio/audio_service.dart';
 import 'package:bloxie/services/storage/prefs_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// Tap feedback shared by the main menu buttons.
+void _playTap() => unawaited(sl<AudioService>().play(Sfx.tap));
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -175,28 +182,40 @@ class _Menu extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (hasSavedGame) ...[
-          FilledButton.icon(
-            onPressed: onContinue,
-            icon: const Icon(Icons.play_arrow_rounded, size: 30),
-            label: const Text('CONTINUE'),
+          PressableScale(
+            onPressDown: _playTap,
+            child: FilledButton.icon(
+              onPressed: onContinue,
+              icon: const Icon(Icons.play_arrow_rounded, size: 30),
+              label: const Text('CONTINUE'),
+            ),
           ),
           const SizedBox(height: 12),
-          FilledButton.tonalIcon(
-            onPressed: onPlay,
-            icon: const Icon(Icons.add_rounded, size: 26),
-            label: const Text('NEW GAME'),
+          PressableScale(
+            onPressDown: _playTap,
+            child: FilledButton.tonalIcon(
+              onPressed: onPlay,
+              icon: const Icon(Icons.add_rounded, size: 26),
+              label: const Text('NEW GAME'),
+            ),
           ),
         ] else
-          FilledButton.icon(
-            onPressed: onPlay,
-            icon: const Icon(Icons.play_arrow_rounded, size: 30),
-            label: const Text('PLAY'),
+          PressableScale(
+            onPressDown: _playTap,
+            child: FilledButton.icon(
+              onPressed: onPlay,
+              icon: const Icon(Icons.play_arrow_rounded, size: 30),
+              label: const Text('PLAY'),
+            ),
           ),
         const SizedBox(height: 12),
-        FilledButton.tonalIcon(
-          onPressed: onLevels,
-          icon: const Icon(Icons.grid_view_rounded, size: 26),
-          label: const Text('LEVELS'),
+        PressableScale(
+          onPressDown: _playTap,
+          child: FilledButton.tonalIcon(
+            onPressed: onLevels,
+            icon: const Icon(Icons.grid_view_rounded, size: 26),
+            label: const Text('LEVELS'),
+          ),
         ),
         const SizedBox(height: 24),
         Wrap(
@@ -255,11 +274,14 @@ class _RoundButton extends StatelessWidget {
         Badge(
           isLabelVisible: showBadge,
           smallSize: 12,
-          child: IconButton.filledTonal(
-            onPressed: onTap,
-            iconSize: 28,
-            icon: Icon(icon),
-            tooltip: label,
+          child: PressableScale(
+            onPressDown: _playTap,
+            child: IconButton.filledTonal(
+              onPressed: onTap,
+              iconSize: 28,
+              icon: Icon(icon),
+              tooltip: label,
+            ),
           ),
         ),
         const SizedBox(height: 6),

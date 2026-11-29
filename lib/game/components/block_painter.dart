@@ -6,7 +6,11 @@ import 'package:bloxie/game/logic/shape.dart';
 /// Draws rounded blocks without allocating per call. Positions are applied
 /// with canvas transforms against prototype rounded rects built once.
 class BlockPainter {
-  BlockPainter({required this.cell, required GameSkin skin}) {
+  BlockPainter({
+    required this.cell,
+    required GameSkin skin,
+    this.hasPatterns = false,
+  }) {
     final pad = cell * 0.06;
     final size = cell - pad * 2;
     final radius = Radius.circular(size * 0.24);
@@ -34,6 +38,12 @@ class BlockPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = cell * 0.06
       ..strokeCap = StrokeCap.round;
+    _patternPaint = Paint()
+      ..color = const Color(0x99FFFFFF)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = cell * 0.07
+      ..strokeCap = StrokeCap.round;
+    _patterns = _buildPatterns(cell);
     final s = cell;
     _crack = Path()
       ..moveTo(s * 0.30, s * 0.22)
@@ -45,6 +55,9 @@ class BlockPainter {
   }
 
   final double cell;
+
+  /// Draws a distinct glyph per colour for colour-blind players.
+  final bool hasPatterns;
   late final RRect _rrect;
   late final RRect _highlight;
   late final List<Paint> _fills;
@@ -55,6 +68,8 @@ class BlockPainter {
   late final Paint _stonePaint;
   late final Paint _crackPaint;
   late final Path _crack;
+  late final Paint _patternPaint;
+  late final List<Path> _patterns;
 
   /// Color index used for stone (blocker) cells; see BoardState.blockerValue.
   static const int stoneIndex = 98;
@@ -82,7 +97,44 @@ class BlockPainter {
     _enter(canvas, x, y, scale);
     canvas.drawRRect(_rrect, _fills[colorIndex % _fills.length]);
     canvas.drawRRect(_highlight, _highlightPaint);
+    if (hasPatterns) {
+      canvas.drawPath(_patterns[colorIndex % _patterns.length], _patternPaint);
+    }
     canvas.restore();
+  }
+
+  /// One simple glyph per palette slot, centred in the cell.
+  static List<Path> _buildPatterns(double s) {
+    final c = s / 2;
+    final r = s * 0.17;
+    return [
+      Path()..addOval(Rect.fromCircle(center: Offset(c, c), radius: r * 0.6)),
+      Path()
+        ..moveTo(c - r, c)
+        ..lineTo(c + r, c),
+      Path()
+        ..moveTo(c, c - r)
+        ..lineTo(c, c + r),
+      Path()
+        ..moveTo(c - r, c - r)
+        ..lineTo(c + r, c + r),
+      Path()
+        ..moveTo(c - r, c + r)
+        ..lineTo(c + r, c - r),
+      Path()
+        ..moveTo(c - r, c - r)
+        ..lineTo(c + r, c + r)
+        ..moveTo(c - r, c + r)
+        ..lineTo(c + r, c - r),
+      Path()
+        ..moveTo(c, c - r)
+        ..lineTo(c + r, c + r)
+        ..lineTo(c - r, c + r)
+        ..close(),
+      Path()..addRect(
+        Rect.fromCenter(center: Offset(c, c), width: r * 1.4, height: r * 1.4),
+      ),
+    ];
   }
 
   /// Grey cracked stone for blocker cells.

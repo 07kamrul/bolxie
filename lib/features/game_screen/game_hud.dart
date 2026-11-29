@@ -1,7 +1,7 @@
 import 'package:bloxie/core/platform/platform_info.dart';
-import 'package:bloxie/features/common/reward_labels.dart';
 import 'package:bloxie/core/theme/app_tokens.dart';
 import 'package:bloxie/core/theme/breakpoints.dart';
+import 'package:bloxie/features/common/reward_labels.dart';
 import 'package:bloxie/features/game_screen/combo_meter.dart';
 import 'package:bloxie/game/block_game.dart';
 import 'package:flutter/foundation.dart';

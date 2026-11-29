@@ -3,10 +3,10 @@ import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:bloxie/core/constants/game_constants.dart';
+import 'package:bloxie/core/theme/app_tokens.dart';
 import 'package:bloxie/core/theme/game_skin.dart';
 import 'package:bloxie/game/components/block_painter.dart';
 import 'package:bloxie/game/game_layout.dart';
-import 'package:bloxie/core/theme/app_tokens.dart';
 import 'package:bloxie/game/logic/board_state.dart';
 import 'package:bloxie/game/logic/line_clear.dart';
 import 'package:bloxie/game/logic/shape.dart';

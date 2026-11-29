@@ -36,4 +36,27 @@ void main() {
       expect(hint.col, inInclusiveRange(0, 7));
     });
   });
+
+  group('HintSolver.legalMoveCount', () {
+    test('counts every placement of every tray shape', () {
+      // single: 64 spots; h2: 7 per row * 8 rows = 56.
+      expect(
+        HintSolver.legalMoveCount(BoardState.empty(), [single, h2, null]),
+        64 + 56,
+      );
+    });
+
+    test('is zero when nothing fits', () {
+      final full = BoardState.fromRows(List.filled(8, 'XXXXXXXX'));
+      expect(HintSolver.legalMoveCount(full, [single, h2, v3]), 0);
+    });
+
+    test('is low on a crowded board', () {
+      final board = BoardState.fromRows([
+        'XXXXXXX.',
+        ...List.filled(7, 'XXXXXXXX'),
+      ]);
+      expect(HintSolver.legalMoveCount(board, [single, null, null]), 1);
+    });
+  });
 }

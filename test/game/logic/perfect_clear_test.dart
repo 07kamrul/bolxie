@@ -7,19 +7,19 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/fakes.dart';
 
 GameSession _session(BoardState board) {
-  final s = GameSession(spawner: Spawner());
-  s.restoreForTest(
-    GameState(
-      board: board,
-      tray: [single, h2, v3],
-      score: 0,
-      combo: 0,
-      linesCleared: 0,
-      moves: 0,
-      isGameOver: false,
-      reviveUsed: false,
-    ),
-  );
+  final s = GameSession(spawner: Spawner())
+    ..restoreForTest(
+      GameState(
+        board: board,
+        tray: [single, h2, v3],
+        score: 0,
+        combo: 0,
+        linesCleared: 0,
+        moves: 0,
+        isGameOver: false,
+        reviveUsed: false,
+      ),
+    );
   return s;
 }
 

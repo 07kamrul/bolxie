@@ -22,7 +22,7 @@ class ComboMeter extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<int>(
     valueListenable: combo,
-    builder: (_, value, __) {
+    builder: (_, value, _) {
       final visible = value >= minVisibleCombo;
       final heat = heatFor(value);
       final color = Color.lerp(AppColors.orange, AppColors.danger, heat)!;

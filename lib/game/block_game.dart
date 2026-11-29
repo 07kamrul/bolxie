@@ -14,8 +14,8 @@ import 'package:bloxie/game/game_layout.dart';
 import 'package:bloxie/game/levels/level_spec.dart';
 import 'package:bloxie/game/logic/board_state.dart';
 import 'package:bloxie/game/logic/game_session.dart';
-import 'package:bloxie/game/logic/line_clear.dart';
 import 'package:bloxie/game/logic/hint_solver.dart';
+import 'package:bloxie/game/logic/line_clear.dart';
 import 'package:bloxie/game/logic/placement.dart';
 import 'package:bloxie/game/logic/praise.dart';
 import 'package:bloxie/game/logic/scoring.dart';
@@ -37,6 +37,7 @@ class BlockGame extends FlameGame {
     this.onGameOver,
     this.onLevelEnd,
     this.reduceMotion = false,
+    this.colorBlindMode = false,
     this.resumeFrom,
     this.onStateCommitted,
     Spawner? spawner,
@@ -51,6 +52,7 @@ class BlockGame extends FlameGame {
     this.onGameOver,
     this.onLevelEnd,
     this.reduceMotion = false,
+    this.colorBlindMode = false,
   }) : session = GameSession.level(level),
        resumeFrom = null,
        onStateCommitted = null;
@@ -69,6 +71,9 @@ class BlockGame extends FlameGame {
   /// Skips screen shake and thins particle bursts.
   final bool reduceMotion;
 
+  /// Draws a pattern on each block colour.
+  final bool colorBlindMode;
+
   /// Called once per game over, after the final clear animation has played.
   void Function(GameState state)? onGameOver;
 
@@ -82,7 +87,11 @@ class BlockGame extends FlameGame {
   final ValueNotifier<int> goalProgress = ValueNotifier(0);
 
   GameLayout layout = GameLayout(0, 0);
-  late BlockPainter painter = BlockPainter(cell: 1, skin: skin);
+  late BlockPainter painter = BlockPainter(
+    cell: 1,
+    skin: skin,
+    hasPatterns: colorBlindMode,
+  );
 
   BoardComponent? _board;
   late final ParticleSystem _particles = ParticleSystem(palette: skin.palette);
@@ -126,7 +135,11 @@ class BlockGame extends FlameGame {
     } else {
       session.start();
     }
-    painter = BlockPainter(cell: layout.cell, skin: skin);
+    painter = BlockPainter(
+      cell: layout.cell,
+      skin: skin,
+      hasPatterns: colorBlindMode,
+    );
     final board = BoardComponent(
       skin: skin,
       painter: painter,
@@ -148,7 +161,11 @@ class BlockGame extends FlameGame {
   @override
   void onGameResize(Vector2 size) {
     layout = GameLayout(size.x, size.y);
-    painter = BlockPainter(cell: layout.cell, skin: skin);
+    painter = BlockPainter(
+      cell: layout.cell,
+      skin: skin,
+      hasPatterns: colorBlindMode,
+    );
     _board?.relayout(layout, painter);
     _particles.unit = layout.unit;
     _popups.unit = layout.unit;

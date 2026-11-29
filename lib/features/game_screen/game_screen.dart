@@ -4,6 +4,7 @@ import 'package:bloxie/core/constants/economy_constants.dart';
 import 'package:bloxie/core/constants/game_constants.dart';
 import 'package:bloxie/core/services/service_locator.dart';
 import 'package:bloxie/core/theme/skins.dart';
+import 'package:bloxie/features/common/constrained_content.dart';
 import 'package:bloxie/features/common/reward_labels.dart';
 import 'package:bloxie/features/common/snack.dart';
 import 'package:bloxie/features/game_screen/game_hud.dart';
@@ -27,6 +28,7 @@ import 'package:bloxie/services/audio/audio_service.dart';
 import 'package:bloxie/services/audio/haptics_service.dart';
 import 'package:bloxie/services/storage/prefs_repository.dart';
 import 'package:flame/game.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -64,6 +66,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   final ValueNotifier<bool> _hintReady = ValueNotifier(true);
   Timer? _hintTimer;
 
+  /// Keeps the HUD aligned with the board on wide windows.
+  static const double _hudMaxWidth = 720;
+
   bool get _isLevelMode => widget.level != null;
 
   GameState? _loadSavedGame() {
@@ -84,6 +89,33 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           : prefs.clearSavedGame(),
     );
   }
+
+  bool get _isPlaying =>
+      _over == null &&
+      _levelResult == null &&
+      !_showTutorial &&
+      !_showIntro &&
+      !_isBusy;
+
+  /// Desktop and web keys: Esc pause, Z undo, H hint, R restart.
+  Map<ShortcutActivator, VoidCallback> get _shortcuts => {
+    const SingleActivator(LogicalKeyboardKey.escape): () {
+      if (_isPaused) {
+        _resume();
+      } else if (_isPlaying) {
+        _pause();
+      }
+    },
+    const SingleActivator(LogicalKeyboardKey.keyZ): () {
+      if (_isPlaying && !_isPaused) unawaited(_undo());
+    },
+    const SingleActivator(LogicalKeyboardKey.keyH): () {
+      if (_isPlaying && !_isPaused) _hint();
+    },
+    const SingleActivator(LogicalKeyboardKey.keyR): () {
+      if (_over != null && !_isBusy) unawaited(_playAgain());
+    },
+  };
 
   void _hint() {
     if (!_hintReady.value) return;
@@ -113,6 +145,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         haptics: sl<HapticsService>(),
         onLevelEnd: _handleLevelEnd,
         reduceMotion: sl<SettingsCubit>().state.reduceMotion,
+        colorBlindMode: sl<SettingsCubit>().state.colorBlindMode,
       );
       _showIntro = true;
       // Hold the engine until the intro card's START button is pressed.
@@ -126,6 +159,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         haptics: sl<HapticsService>(),
         onGameOver: _handleGameOver,
         reduceMotion: sl<SettingsCubit>().state.reduceMotion,
+        colorBlindMode: sl<SettingsCubit>().state.colorBlindMode,
       );
     }
     _showTutorial = !sl<PrefsRepository>().tutorialSeen;
@@ -164,6 +198,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   void _dismissTutorial() {
     unawaited(sl<PrefsRepository>().setTutorialSeen(true));
     setState(() => _showTutorial = false);
+    // Guided first move: show the best spot; it hides on the first drag.
+    if (!_isLevelMode) _game.showHint();
   }
 
   void _beginRun() {
@@ -388,92 +424,103 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               colors: [skin.bgTop, skin.bgBottom],
             ),
           ),
-          child: Scaffold(
-            body: SafeArea(
-              child: Stack(
-                children: [
-                  Column(
+          child: CallbackShortcuts(
+            bindings: _shortcuts,
+            child: Focus(
+              autofocus: true,
+              child: Scaffold(
+                body: SafeArea(
+                  child: Stack(
                     children: [
-                      GameHud(
-                        game: _game,
-                        bestScore: _bestAtStart,
-                        onPause: _pause,
-                        onUndo: _undo,
-                        onHint: _hint,
-                        hintReady: _hintReady,
-                        goalText: level?.goalText,
-                        showUndo: level?.undoAllowed ?? true,
+                      Column(
+                        children: [
+                          ConstrainedContent(
+                            maxWidth: _hudMaxWidth,
+                            child: GameHud(
+                              game: _game,
+                              bestScore: _bestAtStart,
+                              onPause: _pause,
+                              onUndo: _undo,
+                              onHint: _hint,
+                              hintReady: _hintReady,
+                              goalText: level?.goalText,
+                              showUndo: level?.undoAllowed ?? true,
+                            ),
+                          ),
+                          Expanded(
+                            child: RepaintBoundary(
+                              child: GameWidget<BlockGame>(game: _game),
+                            ),
+                          ),
+                        ],
                       ),
-                      Expanded(
-                        child: RepaintBoundary(
-                          child: GameWidget<BlockGame>(game: _game),
+                      if (_showTutorial)
+                        Positioned.fill(
+                          child: TutorialOverlay(onDone: _dismissTutorial),
                         ),
-                      ),
+                      if (_showIntro && level != null)
+                        Positioned.fill(
+                          child: LevelIntroOverlay(
+                            spec: level,
+                            onStart: _startLevel,
+                          ),
+                        ),
+                      if (_isPaused)
+                        Positioned.fill(
+                          child: PauseOverlay(
+                            onResume: _resume,
+                            onRestart: () => unawaited(_playAgain()),
+                            onHome: () => unawaited(_goHome()),
+                          ),
+                        ),
+                      if (levelResult != null && level != null)
+                        Positioned.fill(
+                          child: levelResult.won
+                              ? LevelCompleteOverlay(
+                                  result: levelResult,
+                                  coinsEarned:
+                                      EconomyConstants
+                                          .levelStarCoins[(levelResult.stars -
+                                              1)
+                                          .clamp(0, 2)],
+                                  hasNextLevel:
+                                      levelResult.levelId < LevelsCatalog.count,
+                                  isBusy: _isBusy,
+                                  onNext: _nextLevel,
+                                  onReplay: () => unawaited(_playAgain()),
+                                  onLevels: () => unawaited(_goHome()),
+                                )
+                              : LevelFailedOverlay(
+                                  result: levelResult,
+                                  canRevive: _canReviveLevel,
+                                  isBusy: _isBusy,
+                                  onRevive: () => unawaited(_revive()),
+                                  onRetry: () => unawaited(_playAgain()),
+                                  onLevels: () => unawaited(_goHome()),
+                                ),
+                        ),
+                      if (over != null)
+                        Positioned.fill(
+                          child: GameOverOverlay(
+                            score: over.score,
+                            bestScore: over.score > _bestAtStart
+                                ? over.score
+                                : _bestAtStart,
+                            isNewBest: over.score > _bestAtStart,
+                            coinsEarned:
+                                over.score ~/ EconomyConstants.scorePerCoin,
+                            canRevive: !over.reviveUsed,
+                            isBusy: _isBusy,
+                            showConfetti:
+                                !sl<SettingsCubit>().state.reduceMotion,
+                            onRevive: () => unawaited(_revive()),
+                            onPlayAgain: () => unawaited(_playAgain()),
+                            onHome: () => unawaited(_goHome()),
+                          ),
+                        ),
                     ],
                   ),
-                  if (_showTutorial)
-                    Positioned.fill(
-                      child: TutorialOverlay(onDone: _dismissTutorial),
-                    ),
-                  if (_showIntro && level != null)
-                    Positioned.fill(
-                      child: LevelIntroOverlay(
-                        spec: level,
-                        onStart: _startLevel,
-                      ),
-                    ),
-                  if (_isPaused)
-                    Positioned.fill(
-                      child: PauseOverlay(
-                        onResume: _resume,
-                        onRestart: () => unawaited(_playAgain()),
-                        onHome: () => unawaited(_goHome()),
-                      ),
-                    ),
-                  if (levelResult != null && level != null)
-                    Positioned.fill(
-                      child: levelResult.won
-                          ? LevelCompleteOverlay(
-                              result: levelResult,
-                              coinsEarned:
-                                  EconomyConstants
-                                      .levelStarCoins[(levelResult.stars - 1)
-                                      .clamp(0, 2)],
-                              hasNextLevel:
-                                  levelResult.levelId < LevelsCatalog.count,
-                              isBusy: _isBusy,
-                              onNext: _nextLevel,
-                              onReplay: () => unawaited(_playAgain()),
-                              onLevels: () => unawaited(_goHome()),
-                            )
-                          : LevelFailedOverlay(
-                              result: levelResult,
-                              canRevive: _canReviveLevel,
-                              isBusy: _isBusy,
-                              onRevive: () => unawaited(_revive()),
-                              onRetry: () => unawaited(_playAgain()),
-                              onLevels: () => unawaited(_goHome()),
-                            ),
-                    ),
-                  if (over != null)
-                    Positioned.fill(
-                      child: GameOverOverlay(
-                        score: over.score,
-                        bestScore: over.score > _bestAtStart
-                            ? over.score
-                            : _bestAtStart,
-                        isNewBest: over.score > _bestAtStart,
-                        coinsEarned:
-                            over.score ~/ EconomyConstants.scorePerCoin,
-                        canRevive: !over.reviveUsed,
-                        isBusy: _isBusy,
-                        showConfetti: !sl<SettingsCubit>().state.reduceMotion,
-                        onRevive: () => unawaited(_revive()),
-                        onPlayAgain: () => unawaited(_playAgain()),
-                        onHome: () => unawaited(_goHome()),
-                      ),
-                    ),
-                ],
+                ),
               ),
             ),
           ),

@@ -1,7 +1,7 @@
 import 'package:bloxie/core/theme/app_tokens.dart';
-import 'package:bloxie/features/common/reward_labels.dart';
 import 'package:bloxie/features/common/confetti_burst.dart';
 import 'package:bloxie/features/common/constrained_content.dart';
+import 'package:bloxie/features/common/reward_labels.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GameOverOverlay extends StatelessWidget {

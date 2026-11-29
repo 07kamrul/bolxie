@@ -19,14 +19,10 @@ abstract final class Breakpoints {
   static bool isCompactHeight(Size s) => s.height < compactHeight;
   static bool isCompactWidth(Size s) => s.width < compactWidth;
 
+  /// Classifies by the short side so a landscape phone stays compact.
   static ScreenClass classify(Size s) {
     final shortSide = s.width < s.height ? s.width : s.height;
-    if (shortSide >= mediumWidth && s.width >= expandedWidth) {
-      return ScreenClass.expanded;
-    }
-    if (shortSide >= mediumWidth || s.width >= mediumWidth) {
-      return ScreenClass.medium;
-    }
-    return ScreenClass.compact;
+    if (shortSide < mediumWidth) return ScreenClass.compact;
+    return s.width >= expandedWidth ? ScreenClass.expanded : ScreenClass.medium;
   }
 }

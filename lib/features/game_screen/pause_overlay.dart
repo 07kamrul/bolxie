@@ -50,6 +50,13 @@ class PauseOverlay extends StatelessWidget {
                   const SizedBox(width: 16),
                   IconButton.filledTonal(
                     onPressed: () =>
+                        context.read<SettingsCubit>().toggleMusic(),
+                    icon: Icon(s.musicOn ? Icons.music_note : Icons.music_off),
+                    tooltip: 'Music',
+                  ),
+                  const SizedBox(width: 16),
+                  IconButton.filledTonal(
+                    onPressed: () =>
                         context.read<SettingsCubit>().toggleHaptics(),
                     icon: Icon(
                       s.hapticsOn ? Icons.vibration : Icons.mobile_off,

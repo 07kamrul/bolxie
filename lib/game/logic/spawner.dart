@@ -91,9 +91,10 @@ class Spawner {
     if (fill < GameConstants.assistFillRatio) return weights;
     return [
       for (var i = 0; i < weights.length; i++)
-        _canComplete(board, _catalog[i])
-            ? weights[i] * GameConstants.assistWeightBoost
-            : weights[i],
+        if (_canComplete(board, _catalog[i]))
+          weights[i] * GameConstants.assistWeightBoost
+        else
+          weights[i],
     ];
   }
 
