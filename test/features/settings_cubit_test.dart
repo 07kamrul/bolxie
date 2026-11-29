@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../helpers/prefs.dart';
 
 void main() {
+  group('music and patterns', musicAndPatternTests);
   late PrefsRepository prefs;
   setUp(() async => prefs = await makePrefs());
 
@@ -40,5 +41,43 @@ void main() {
       const SettingsState(soundOn: true, hapticsOn: true, reduceMotion: true),
     ],
     verify: (_) => expect(prefs.reduceMotion, isTrue),
+  );
+}
+
+void musicAndPatternTests() {
+  late PrefsRepository prefs;
+  setUp(() async => prefs = await makePrefs());
+
+  test('music defaults to off and color-blind patterns to off', () {
+    final cubit = SettingsCubit(prefs);
+    expect(cubit.state.musicOn, isFalse);
+    expect(cubit.state.colorBlindMode, isFalse);
+  });
+
+  test('loads persisted music and pattern values', () async {
+    final stored = await makePrefs({'music_on': true, 'color_blind': true});
+    final cubit = SettingsCubit(stored);
+    expect(cubit.state.musicOn, isTrue);
+    expect(cubit.state.colorBlindMode, isTrue);
+  });
+
+  blocTest<SettingsCubit, SettingsState>(
+    'toggleMusic flips and persists',
+    build: () => SettingsCubit(prefs),
+    act: (c) => c.toggleMusic(),
+    verify: (c) {
+      expect(c.state.musicOn, isTrue);
+      expect(prefs.musicOn, isTrue);
+    },
+  );
+
+  blocTest<SettingsCubit, SettingsState>(
+    'toggleColorBlindMode flips and persists',
+    build: () => SettingsCubit(prefs),
+    act: (c) => c.toggleColorBlindMode(),
+    verify: (c) {
+      expect(c.state.colorBlindMode, isTrue);
+      expect(prefs.colorBlindMode, isTrue);
+    },
   );
 }

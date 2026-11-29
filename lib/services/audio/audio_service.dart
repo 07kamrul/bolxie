@@ -7,7 +7,21 @@ abstract final class Sfx {
   static const clear = 'clear.wav';
   static const combo = 'combo.wav';
   static const gameOver = 'game_over.wav';
-  static const all = [place, clear, combo, gameOver];
+  static const pickup = 'pickup.wav';
+  static const invalid = 'invalid.wav';
+  static const tap = 'tap.wav';
+  static const best = 'best.wav';
+  static const music = 'music.wav';
+  static const all = [
+    place,
+    clear,
+    combo,
+    gameOver,
+    pickup,
+    invalid,
+    tap,
+    best,
+  ];
 }
 
 class AudioService {
@@ -43,4 +57,33 @@ class AudioService {
       debugPrint('audio "$file" failed: $e');
     }
   }
+
+  bool _isMusicPlaying = false;
+
+  /// Starts or stops the looping music to match [shouldPlay]. Idempotent.
+  Future<void> syncMusic({required bool shouldPlay}) async {
+    if (!_ready) return;
+    try {
+      if (shouldPlay && !_isMusicPlaying) {
+        _isMusicPlaying = true;
+        await FlameAudio.bgm.play(Sfx.music, volume: _musicVolume);
+      } else if (!shouldPlay && _isMusicPlaying) {
+        _isMusicPlaying = false;
+        await FlameAudio.bgm.stop();
+      }
+    } on Object catch (e) {
+      _isMusicPlaying = false;
+      debugPrint('music failed: $e');
+    }
+  }
+
+  Future<void> pauseMusic() async {
+    if (_isMusicPlaying) await FlameAudio.bgm.pause();
+  }
+
+  Future<void> resumeMusic() async {
+    if (_isMusicPlaying) await FlameAudio.bgm.resume();
+  }
+
+  static const double _musicVolume = 0.35;
 }

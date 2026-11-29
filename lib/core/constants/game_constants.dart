@@ -19,6 +19,9 @@ abstract final class GameConstants {
   static const int streakBonus = 50;
   static const int bigComboLines = 3;
 
+  /// Flat bonus for emptying the whole board (classic mode only).
+  static const int perfectClearBonus = 300;
+
   // Revive
   static const int reviveAreaSize = 3;
 

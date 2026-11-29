@@ -32,6 +32,13 @@ class SettingsScreen extends StatelessWidget {
                           context.read<SettingsCubit>().toggleSound(),
                     ),
                     SwitchListTile(
+                      title: const Text('Music'),
+                      secondary: const Icon(Icons.music_note),
+                      value: s.musicOn,
+                      onChanged: (_) =>
+                          context.read<SettingsCubit>().toggleMusic(),
+                    ),
+                    SwitchListTile(
                       title: const Text('Haptics'),
                       secondary: const Icon(Icons.vibration),
                       value: s.hapticsOn,
@@ -45,6 +52,14 @@ class SettingsScreen extends StatelessWidget {
                       value: s.reduceMotion,
                       onChanged: (_) =>
                           context.read<SettingsCubit>().toggleReduceMotion(),
+                    ),
+                    SwitchListTile(
+                      title: const Text('Color-blind patterns'),
+                      subtitle: const Text('Adds a pattern to each colour'),
+                      secondary: const Icon(Icons.blur_on),
+                      value: s.colorBlindMode,
+                      onChanged: (_) =>
+                          context.read<SettingsCubit>().toggleColorBlindMode(),
                     ),
                   ],
                 ),

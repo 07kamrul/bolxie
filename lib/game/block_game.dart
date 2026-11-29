@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:ui';
 
 import 'package:bloxie/core/constants/game_constants.dart';
+import 'package:bloxie/core/theme/app_tokens.dart';
 import 'package:bloxie/core/theme/game_skin.dart';
 import 'package:bloxie/game/components/background_component.dart';
 import 'package:bloxie/game/components/block_painter.dart';
@@ -16,6 +17,7 @@ import 'package:bloxie/game/logic/game_session.dart';
 import 'package:bloxie/game/logic/line_clear.dart';
 import 'package:bloxie/game/logic/hint_solver.dart';
 import 'package:bloxie/game/logic/placement.dart';
+import 'package:bloxie/game/logic/praise.dart';
 import 'package:bloxie/game/logic/scoring.dart';
 import 'package:bloxie/game/logic/shape.dart';
 import 'package:bloxie/game/logic/spawner.dart';
@@ -118,7 +120,7 @@ class BlockGame extends FlameGame {
     )..relayout(layout, painter);
     _board = board;
     await addAll([
-      BackgroundComponent(skin),
+      BackgroundComponent(skin, reduceMotion: reduceMotion),
       board,
       _particles,
       for (var i = 0; i < GameConstants.trayCapacity; i++) TrayPiece(i),
@@ -151,12 +153,7 @@ class BlockGame extends FlameGame {
         ? null
         : Placement.linesCompletedBy(session.state.board, shape, row, col);
     if (shape != null) clearHint();
-    _board?.setGhost(
-      shape,
-      row,
-      col,
-      preview: preview ?? LineClearResult.none,
-    );
+    _board?.setGhost(shape, row, col, preview: preview ?? LineClearResult.none);
   }
 
   /// Highlights the best move. Returns false when there is no legal move.
@@ -248,20 +245,26 @@ class BlockGame extends FlameGame {
     final u = layout.unit;
     final cx = layout.boardCenterX;
     final cy = layout.boardCenterY;
-    final title = switch (lines) {
-      1 => null,
-      2 => 'DOUBLE!',
-      3 => 'TRIPLE!',
-      _ => 'AMAZING!',
-    };
-    if (title != null) {
+    final praise = Praise.forClear(lines: lines, combo: outcome.score.combo);
+    if (praise != null) {
       _popups.show(
-        title,
+        praise.text,
         cx,
         cy - 40 * u,
-        color: skin.palette[1],
-        size: 40 * _fontScale,
+        color: skin.palette[(praise.tier + 1) % skin.palette.length],
+        size: (34 + praise.tier * 6) * _fontScale,
       );
+    }
+    if (outcome.isPerfectClear) {
+      _popups.show(
+        'PERFECT CLEAR!',
+        cx,
+        cy - 100 * u,
+        color: AppColors.gold,
+        size: 42 * _fontScale,
+      );
+      audio.play(Sfx.best);
+      haptics.heavy();
     }
     if (outcome.score.combo >= 2) {
       _popups.show(
@@ -273,7 +276,7 @@ class BlockGame extends FlameGame {
       );
     }
     _popups.show(
-      '+${outcome.score.points}',
+      '+${outcome.score.points + outcome.perfectClearBonus}',
       cx,
       cy + 60 * u,
       size: 28 * _fontScale,

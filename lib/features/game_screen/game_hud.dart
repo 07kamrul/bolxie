@@ -2,6 +2,7 @@ import 'package:bloxie/core/platform/platform_info.dart';
 import 'package:bloxie/features/common/reward_labels.dart';
 import 'package:bloxie/core/theme/app_tokens.dart';
 import 'package:bloxie/core/theme/breakpoints.dart';
+import 'package:bloxie/features/game_screen/combo_meter.dart';
 import 'package:bloxie/game/block_game.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -127,21 +128,7 @@ class GameHud extends StatelessWidget {
                 },
               ),
             ),
-            ValueListenableBuilder<int>(
-              valueListenable: game.combo,
-              builder: (_, combo, __) => AnimatedOpacity(
-                opacity: combo >= 2 ? 1 : 0,
-                duration: const Duration(milliseconds: 150),
-                child: Text(
-                  'x$combo',
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.orange,
-                  ),
-                ),
-              ),
-            ),
+            ComboMeter(combo: game.combo),
             ValueListenableBuilder<bool>(
               valueListenable: hintReady,
               builder: (_, ready, __) => IconButton(

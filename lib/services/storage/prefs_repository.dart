@@ -13,6 +13,8 @@ class PrefsRepository {
   static const _sound = 'sound_on';
   static const _haptics = 'haptics_on';
   static const _reduceMotion = 'reduce_motion';
+  static const _music = 'music_on';
+  static const _colorBlind = 'color_blind';
   static const _tutorialSeen = 'tutorial_seen';
   static const _adsRemoved = 'ads_removed';
   static const _selectedSkin = 'selected_skin';
@@ -36,6 +38,12 @@ class PrefsRepository {
 
   bool get reduceMotion => _prefs.getBool(_reduceMotion) ?? false;
   Future<void> setReduceMotion(bool v) => _prefs.setBool(_reduceMotion, v);
+
+  bool get musicOn => _prefs.getBool(_music) ?? false;
+  Future<void> setMusicOn(bool v) => _prefs.setBool(_music, v);
+
+  bool get colorBlindMode => _prefs.getBool(_colorBlind) ?? false;
+  Future<void> setColorBlindMode(bool v) => _prefs.setBool(_colorBlind, v);
 
   bool get tutorialSeen => _prefs.getBool(_tutorialSeen) ?? false;
   Future<void> setTutorialSeen(bool v) => _prefs.setBool(_tutorialSeen, v);

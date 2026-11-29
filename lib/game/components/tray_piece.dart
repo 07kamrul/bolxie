@@ -4,6 +4,7 @@ import 'package:bloxie/core/constants/game_constants.dart';
 import 'package:bloxie/game/block_game.dart';
 import 'package:bloxie/game/logic/placement.dart';
 import 'package:bloxie/game/logic/shape.dart';
+import 'package:bloxie/services/audio/audio_service.dart';
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 
@@ -72,6 +73,7 @@ class TrayPiece extends PositionComponent
     super.onDragStart(event);
     if (_current == null || !game.isInteractive) return;
     _dragging = true;
+    game.audio.play(Sfx.pickup);
     _fingerX = event.canvasPosition.x;
     _fingerY = event.canvasPosition.y;
     _updateSnap();
@@ -105,7 +107,9 @@ class TrayPiece extends PositionComponent
     final col = _snapCol;
     final valid = _hasSnap;
     _clearSnap();
-    if (valid) game.placeFromTray(slot, row, col);
+    if (valid && game.placeFromTray(slot, row, col)) return;
+    game.audio.play(Sfx.invalid);
+    game.haptics.light();
   }
 
   void _clearSnap() {

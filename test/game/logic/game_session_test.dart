@@ -53,14 +53,15 @@ void main() {
   });
 
   test('completing a row clears it and awards the bonus', () {
-    final board = BoardState.fromRows(['XXXXXX..']);
+    // A leftover block keeps this from being a perfect clear.
+    final board = BoardState.fromRows(['XXXXXX..', '.......X']);
     final s = sessionWith(board: board, tray: [h2, null, null]);
     final outcome = s.place(0, 0, 6)!;
     expect(outcome.cleared.rows, [0]);
     expect(s.state.linesCleared, 1);
     expect(s.state.combo, 1);
     expect(s.state.score, 2 + 10);
-    expect(s.state.board.isEmpty, isTrue);
+    expect(s.state.board.filledCount, 1);
   });
 
   test('tray refills once all three are placed', () {

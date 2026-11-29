@@ -11,6 +11,8 @@ class SettingsCubit extends Cubit<SettingsState> {
           soundOn: _prefs.soundOn,
           hapticsOn: _prefs.hapticsOn,
           reduceMotion: _prefs.reduceMotion,
+          musicOn: _prefs.musicOn,
+          colorBlindMode: _prefs.colorBlindMode,
         ),
       );
 
@@ -32,5 +34,17 @@ class SettingsCubit extends Cubit<SettingsState> {
     final next = !state.reduceMotion;
     emit(state.copyWith(reduceMotion: next));
     await _prefs.setReduceMotion(next);
+  }
+
+  Future<void> toggleMusic() async {
+    final next = !state.musicOn;
+    emit(state.copyWith(musicOn: next));
+    await _prefs.setMusicOn(next);
+  }
+
+  Future<void> toggleColorBlindMode() async {
+    final next = !state.colorBlindMode;
+    emit(state.copyWith(colorBlindMode: next));
+    await _prefs.setColorBlindMode(next);
   }
 }

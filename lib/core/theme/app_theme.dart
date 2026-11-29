@@ -29,7 +29,9 @@ abstract final class AppTheme {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size(220, 56),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.button)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.button),
+        ),
         textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
       ),
     ),

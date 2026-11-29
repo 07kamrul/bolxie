@@ -82,6 +82,7 @@ class PlaceOutcome {
     required this.score,
     required this.trayRefilled,
     this.levelResult,
+    this.perfectClearBonus = 0,
   });
 
   final int slot;
@@ -95,6 +96,11 @@ class PlaceOutcome {
   final List<int> clearedColors;
   final ScoreResult score;
   final bool trayRefilled;
+
+  /// Bonus points for emptying the board; 0 when not a perfect clear.
+  final int perfectClearBonus;
+
+  bool get isPerfectClear => perfectClearBonus > 0;
 
   /// Set exactly once per level run, on the move that wins or loses it.
   final LevelResult? levelResult;
@@ -192,7 +198,10 @@ class GameSession {
     );
 
     var tray = List<ShapeDef?>.of(_state.tray)..[slot] = null;
-    final score = _state.score + result.points;
+    final perfectBonus = _level == null && !lines.isEmpty && board.isEmpty
+        ? GameConstants.perfectClearBonus
+        : 0;
+    final score = _state.score + result.points + perfectBonus;
     final refilled = tray.every((s) => s == null);
     if (refilled) tray = _spawner.nextTray(board, score: score);
 
@@ -242,6 +251,7 @@ class GameSession {
       score: result,
       trayRefilled: refilled,
       levelResult: levelResult,
+      perfectClearBonus: perfectBonus,
     );
   }
 

@@ -95,9 +95,7 @@ void main() {
       const runs = 100;
       for (var seed = 0; seed < runs; seed++) {
         final tray = Spawner(random: Random(seed)).nextTray(board);
-        final hasClear = tray.any(
-          (s) => s != null && _canClear(board, s),
-        );
+        final hasClear = tray.any((s) => s != null && _canClear(board, s));
         if (hasClear) helpful++;
       }
       expect(helpful, greaterThanOrEqualTo(95));
