@@ -29,4 +29,25 @@ abstract final class GameConstants {
   static const double shakeSeconds = 0.35;
   static const int maxParticles = 160;
   static const int particlesPerCell = 3;
+
+  // Hints
+  static const int hintLineScore = 1000;
+  static const int hintHolePenalty = 150;
+  static const int hintContactScore = 12;
+  static const int hintSurvivalScore = 80;
+
+  /// Seconds before another free hint can be requested.
+  static const int hintCooldownSeconds = 20;
+
+  // Spawner assist
+  /// Board fill ratio above which the spawner favours helpful shapes.
+  static const double assistFillRatio = 0.65;
+  static const int assistWeightBoost = 3;
+
+  /// Max placements explored when proving a tray is playable in some order.
+  static const int playableSearchBudget = 4000;
+
+  // Danger
+  /// Number of legal tray moves at or below which the board shows danger.
+  static const int dangerMoveThreshold = 2;
 }

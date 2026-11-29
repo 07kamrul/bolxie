@@ -1,4 +1,5 @@
 import 'package:bloxie/core/services/service_locator.dart';
+import 'package:bloxie/core/theme/app_tokens.dart';
 import 'package:bloxie/core/theme/breakpoints.dart';
 import 'package:bloxie/features/common/brand_logo.dart';
 import 'package:bloxie/features/common/coin_chip.dart';
@@ -117,9 +118,7 @@ class _Title extends StatelessWidget {
         BrandLogo(size: isCompact ? 88 : 128),
         const SizedBox(height: 12),
         ShaderMask(
-          shaderCallback: (r) => const LinearGradient(
-            colors: [Color(0xFFFF5C8A), Color(0xFFFFB84D), Color(0xFF4DB8FF)],
-          ).createShader(r),
+          shaderCallback: AppColors.brand.createShader,
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(

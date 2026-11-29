@@ -1,5 +1,6 @@
 import 'package:bloxie/core/constants/game_constants.dart';
 import 'package:bloxie/game/logic/board_state.dart';
+import 'package:bloxie/game/logic/line_clear.dart';
 import 'package:bloxie/game/logic/shape.dart';
 
 /// Pure placement rules. [row]/[col] always refer to the shape's top-left.
@@ -36,6 +37,18 @@ abstract final class Placement {
       );
     }
     return board.withCells(indices, cellValue);
+  }
+
+  /// Lines that placing [shape] at ([row], [col]) would complete. Pure
+  /// preview: the board is untouched. Empty for an invalid placement.
+  static LineClearResult linesCompletedBy(
+    BoardState board,
+    ShapeDef shape,
+    int row,
+    int col,
+  ) {
+    if (!canPlace(board, shape, row, col)) return LineClearResult.none;
+    return LineClear.find(place(board, shape, row, col, 1));
   }
 
   static bool anyFit(BoardState board, ShapeDef shape) {

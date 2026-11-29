@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui';
 
@@ -5,7 +6,9 @@ import 'package:bloxie/core/constants/game_constants.dart';
 import 'package:bloxie/core/theme/game_skin.dart';
 import 'package:bloxie/game/components/block_painter.dart';
 import 'package:bloxie/game/game_layout.dart';
+import 'package:bloxie/core/theme/app_tokens.dart';
 import 'package:bloxie/game/logic/board_state.dart';
+import 'package:bloxie/game/logic/line_clear.dart';
 import 'package:bloxie/game/logic/shape.dart';
 import 'package:flame/components.dart';
 
@@ -46,6 +49,20 @@ class BoardComponent extends Component {
   int _ghostRow = 0;
   int _ghostCol = 0;
 
+  /// Lines the dragged piece would complete; glow while dragging.
+  LineClearResult _preview = LineClearResult.none;
+
+  ShapeDef? _hintShape;
+  int _hintRow = 0;
+  int _hintCol = 0;
+
+  bool _isDanger = false;
+  double _clock = 0;
+  late final Paint _previewPaint = Paint()..style = PaintingStyle.fill;
+  late final Paint _dangerPaint = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 5;
+
   void relayout(GameLayout layout, BlockPainter newPainter) {
     _layout = layout;
     painter = newPainter;
@@ -84,11 +101,26 @@ class BoardComponent extends Component {
     super.onRemove();
   }
 
-  void setGhost(ShapeDef? shape, int row, int col) {
+  void setGhost(
+    ShapeDef? shape,
+    int row,
+    int col, {
+    LineClearResult preview = LineClearResult.none,
+  }) {
     _ghostShape = shape;
     _ghostRow = row;
     _ghostCol = col;
+    _preview = shape == null ? LineClearResult.none : preview;
   }
+
+  /// Pulsing suggestion; pass null to hide it.
+  void setHint(ShapeDef? shape, int row, int col) {
+    _hintShape = shape;
+    _hintRow = row;
+    _hintCol = col;
+  }
+
+  void setDanger({required bool isDanger}) => _isDanger = isDanger;
 
   void onPlaced(ShapeDef shape, int row, int col) {
     for (var i = 0; i < shape.cellCount; i++) {
@@ -118,10 +150,14 @@ class BoardComponent extends Component {
     _glow = 0;
     _isAnimating = false;
     _ghostShape = null;
+    _preview = LineClearResult.none;
+    _hintShape = null;
+    _isDanger = false;
   }
 
   @override
   void update(double dt) {
+    _clock += dt;
     if (!_isAnimating) return;
     final bounceStep = dt / GameConstants.placeBounceSeconds;
     final clearStep = dt / GameConstants.clearAnimSeconds;
@@ -167,9 +203,57 @@ class BoardComponent extends Component {
         }
       }
     }
+    _renderPreview(canvas, l);
     _renderClearing(canvas, l);
     _renderGhost(canvas, l);
+    _renderHint(canvas, l);
+    _renderDanger(canvas);
   }
+
+  /// Soft glow over every cell of the lines the drop would clear.
+  void _renderPreview(Canvas canvas, GameLayout l) {
+    if (_preview.isEmpty) return;
+    final pulse = 0.22 + 0.1 * _wave(4);
+    _previewPaint.color = AppColors.gold.withValues(alpha: pulse);
+    final radius = Radius.circular(l.cell * 0.2);
+    for (final i in _preview.cellIndices) {
+      final rect = Rect.fromLTWH(
+        l.cellX(i % _cols),
+        l.cellY(i ~/ _cols),
+        l.cell,
+        l.cell,
+      ).deflate(l.cell * 0.04);
+      canvas.drawRRect(RRect.fromRectAndRadius(rect, radius), _previewPaint);
+    }
+  }
+
+  void _renderHint(Canvas canvas, GameLayout l) {
+    final shape = _hintShape;
+    if (shape == null) return;
+    final alpha = 0.35 + 0.45 * _wave(3);
+    final paint = Paint()..color = AppColors.gold.withValues(alpha: alpha);
+    final radius = Radius.circular(l.cell * 0.2);
+    for (var i = 0; i < shape.cellCount; i++) {
+      final rect = Rect.fromLTWH(
+        l.cellX(_hintCol + shape.colOffsets[i]),
+        l.cellY(_hintRow + shape.rowOffsets[i]),
+        l.cell,
+        l.cell,
+      ).deflate(l.cell * 0.06);
+      canvas.drawRRect(RRect.fromRectAndRadius(rect, radius), paint);
+    }
+  }
+
+  void _renderDanger(Canvas canvas) {
+    if (!_isDanger) return;
+    _dangerPaint.color = AppColors.danger.withValues(
+      alpha: 0.25 + 0.5 * _wave(2.5),
+    );
+    canvas.drawRRect(_panel, _dangerPaint);
+  }
+
+  /// 0..1 sine wave at [hz] cycles per second.
+  double _wave(double hz) => 0.5 + 0.5 * math.sin(_clock * hz * 2 * math.pi);
 
   static double _sinPop(double t) {
     // t in (0,1]; peaks mid-animation, returns to 0 at both ends.

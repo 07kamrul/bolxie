@@ -13,6 +13,9 @@ import 'package:bloxie/game/game_layout.dart';
 import 'package:bloxie/game/levels/level_spec.dart';
 import 'package:bloxie/game/logic/board_state.dart';
 import 'package:bloxie/game/logic/game_session.dart';
+import 'package:bloxie/game/logic/line_clear.dart';
+import 'package:bloxie/game/logic/hint_solver.dart';
+import 'package:bloxie/game/logic/placement.dart';
 import 'package:bloxie/game/logic/scoring.dart';
 import 'package:bloxie/game/logic/shape.dart';
 import 'package:bloxie/game/logic/spawner.dart';
@@ -143,18 +146,53 @@ class BlockGame extends FlameGame {
     goalProgress.value = session.goalProgress;
   }
 
-  void setGhost(ShapeDef? shape, int row, int col) =>
-      _board?.setGhost(shape, row, col);
+  void setGhost(ShapeDef? shape, int row, int col) {
+    final preview = shape == null
+        ? null
+        : Placement.linesCompletedBy(session.state.board, shape, row, col);
+    if (shape != null) clearHint();
+    _board?.setGhost(
+      shape,
+      row,
+      col,
+      preview: preview ?? LineClearResult.none,
+    );
+  }
+
+  /// Highlights the best move. Returns false when there is no legal move.
+  bool showHint() {
+    final state = session.state;
+    final hint = HintSolver.best(state.board, state.tray);
+    final shape = hint == null ? null : state.tray[hint.slot];
+    if (hint == null || shape == null) return false;
+    _board?.setHint(shape, hint.row, hint.col);
+    return true;
+  }
+
+  void clearHint() => _board?.setHint(null, 0, 0);
+
+  void _syncDanger() {
+    final state = session.state;
+    final moves = HintSolver.legalMoveCount(state.board, state.tray);
+    _board?.setDanger(
+      isDanger:
+          !state.isGameOver &&
+          moves > 0 &&
+          moves <= GameConstants.dangerMoveThreshold,
+    );
+  }
 
   /// Attempts the placement; returns false if the move was invalid.
   bool placeFromTray(int slot, int row, int col) {
     final outcome = session.place(slot, row, col);
     if (outcome == null) return false;
+    clearHint();
     _board?.onPlaced(outcome.shape, row, col);
     audio.play(Sfx.place);
     haptics.light();
     if (!outcome.cleared.isEmpty) _playClear(outcome);
     _syncNotifiers();
+    _syncDanger();
 
     final levelResult = outcome.levelResult;
     if (levelResult != null) {
@@ -253,6 +291,7 @@ class BlockGame extends FlameGame {
   bool undo() {
     if (_levelFinished || !session.undo()) return false;
     _board?.resetAnimations();
+    _syncDanger();
     _gameOverCountdown = -1;
     _syncNotifiers();
     return true;
@@ -287,6 +326,7 @@ class BlockGame extends FlameGame {
     haptics.heavy();
     audio.play(Sfx.clear);
     _syncNotifiers();
+    _syncDanger();
     return true;
   }
 

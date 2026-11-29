@@ -1,7 +1,9 @@
 import 'package:bloxie/core/platform/platform_info.dart';
 import 'package:bloxie/features/common/reward_labels.dart';
+import 'package:bloxie/core/theme/app_tokens.dart';
 import 'package:bloxie/core/theme/breakpoints.dart';
 import 'package:bloxie/game/block_game.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GameHud extends StatelessWidget {
@@ -10,6 +12,8 @@ class GameHud extends StatelessWidget {
     required this.bestScore,
     required this.onPause,
     required this.onUndo,
+    required this.onHint,
+    required this.hintReady,
     this.goalText,
     this.showUndo = true,
     super.key,
@@ -19,6 +23,10 @@ class GameHud extends StatelessWidget {
   final int bestScore;
   final VoidCallback onPause;
   final VoidCallback onUndo;
+  final VoidCallback onHint;
+
+  /// False while the free hint is cooling down.
+  final ValueListenable<bool> hintReady;
 
   /// Level mode: shows the goal and remaining moves instead of BEST.
   final String? goalText;
@@ -91,7 +99,7 @@ class GameHud extends StatelessWidget {
                                             fontSize: 12,
                                             letterSpacing: 1.2,
                                             fontWeight: FontWeight.w800,
-                                            color: Color(0xFF4DB8FF),
+                                            color: AppColors.blue,
                                           ),
                                         ),
                                       ),
@@ -108,7 +116,7 @@ class GameHud extends StatelessWidget {
                                         ? FontWeight.w900
                                         : FontWeight.normal,
                                     color: isNewBest
-                                        ? const Color(0xFFFFD43B)
+                                        ? AppColors.gold
                                         : Colors.white70,
                                   ),
                                 ),
@@ -129,8 +137,21 @@ class GameHud extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w900,
-                    color: Color(0xFFFFB84D),
+                    color: AppColors.orange,
                   ),
+                ),
+              ),
+            ),
+            ValueListenableBuilder<bool>(
+              valueListenable: hintReady,
+              builder: (_, ready, __) => IconButton(
+                onPressed: ready ? onHint : null,
+                iconSize: iconSize - 4,
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                tooltip: 'Hint',
+                icon: Icon(
+                  Icons.lightbulb_rounded,
+                  color: ready ? AppColors.gold : null,
                 ),
               ),
             ),

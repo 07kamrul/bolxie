@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:bloxie/core/constants/game_constants.dart';
 import 'package:bloxie/game/logic/board_state.dart';
+import 'package:bloxie/game/logic/line_clear.dart';
 import 'package:bloxie/game/logic/placement.dart';
 import 'package:bloxie/game/logic/shape.dart';
 import 'package:bloxie/game/logic/shapes_catalog.dart';
@@ -25,7 +26,7 @@ class Spawner {
   static const int _bigShapeCells = 5;
 
   List<ShapeDef?> nextTray(BoardState board, {int score = 0}) {
-    final weights = _weightsFor(score);
+    final weights = _assistedWeights(board, _weightsFor(score));
     final total = weights.fold<int>(0, (a, b) => a + b);
 
     List<ShapeDef> draw() => List.generate(
@@ -33,6 +34,12 @@ class Spawner {
       (_) => _pickWeighted(weights, total),
     );
 
+    // Preferred: varied tray that can be fully played in some order.
+    for (var i = 0; i < GameConstants.spawnRetries; i++) {
+      final tray = draw();
+      if (_isVaried(tray) && hasPlayableOrder(board, tray)) return tray;
+    }
+    // Fallback: at least one placeable shape.
     for (var i = 0; i < GameConstants.spawnRetries; i++) {
       final tray = draw();
       if (tray.any((s) => Placement.anyFit(board, s))) return tray;
@@ -46,6 +53,59 @@ class Spawner {
           fitting[_random.nextInt(fitting.length)];
     }
     return tray;
+  }
+
+  /// True when some ordering lets every non-null shape be placed, counting
+  /// lines cleared by earlier placements. Search is bounded so spawning stays
+  /// cheap; running out of budget counts as playable (never blocks a deal).
+  static bool hasPlayableOrder(BoardState board, List<ShapeDef?> tray) {
+    final shapes = tray.whereType<ShapeDef>().toList();
+    final budget = _Budget(GameConstants.playableSearchBudget);
+    return _search(board, shapes, budget);
+  }
+
+  static bool _search(BoardState board, List<ShapeDef> left, _Budget budget) {
+    if (left.isEmpty) return true;
+    for (var i = 0; i < left.length; i++) {
+      final shape = left[i];
+      final rest = [...left.sublist(0, i), ...left.sublist(i + 1)];
+      for (var r = 0; r <= GameConstants.gridSize - shape.rows; r++) {
+        for (var c = 0; c <= GameConstants.gridSize - shape.cols; c++) {
+          if (!Placement.canPlace(board, shape, r, c)) continue;
+          if (budget.exhausted) return true;
+          final placed = Placement.place(board, shape, r, c, 1);
+          final next = LineClear.apply(placed, LineClear.find(placed));
+          if (_search(next, rest, budget)) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  static bool _isVaried(List<ShapeDef> tray) =>
+      tray.length < 2 || tray.map((s) => s.id).toSet().length > 1;
+
+  /// On crowded boards, boost shapes that can complete a line.
+  List<int> _assistedWeights(BoardState board, List<int> weights) {
+    final fill = board.filledCount / GameConstants.cellCount;
+    if (fill < GameConstants.assistFillRatio) return weights;
+    return [
+      for (var i = 0; i < weights.length; i++)
+        _canComplete(board, _catalog[i])
+            ? weights[i] * GameConstants.assistWeightBoost
+            : weights[i],
+    ];
+  }
+
+  static bool _canComplete(BoardState board, ShapeDef shape) {
+    for (var r = 0; r <= GameConstants.gridSize - shape.rows; r++) {
+      for (var c = 0; c <= GameConstants.gridSize - shape.cols; c++) {
+        if (!Placement.linesCompletedBy(board, shape, r, c).isEmpty) {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
   /// Big shapes get slightly heavier as the score grows, plus any constant
@@ -70,4 +130,12 @@ class Spawner {
     }
     return _catalog.last;
   }
+}
+
+class _Budget {
+  _Budget(this._left);
+
+  int _left;
+
+  bool get exhausted => --_left < 0;
 }

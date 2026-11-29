@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bloxie/core/constants/economy_constants.dart';
+import 'package:bloxie/core/constants/game_constants.dart';
 import 'package:bloxie/core/services/service_locator.dart';
 import 'package:bloxie/core/theme/skins.dart';
 import 'package:bloxie/features/common/reward_labels.dart';
@@ -55,7 +56,25 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   bool _showTutorial = false;
   bool _showIntro = false;
 
+  final ValueNotifier<bool> _hintReady = ValueNotifier(true);
+  Timer? _hintTimer;
+
   bool get _isLevelMode => widget.level != null;
+
+  void _hint() {
+    if (!_hintReady.value) return;
+    if (!_game.showHint()) {
+      showSnack(context, 'No moves left to suggest');
+      return;
+    }
+    unawaited(sl<HapticsService>().light());
+    _hintReady.value = false;
+    _hintTimer?.cancel();
+    _hintTimer = Timer(
+      const Duration(seconds: GameConstants.hintCooldownSeconds),
+      () => _hintReady.value = true,
+    );
+  }
 
   @override
   void initState() {
@@ -122,6 +141,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _hintTimer?.cancel();
+    _hintReady.dispose();
     // Leaving while the game-over overlay is up still counts the game.
     if (_over != null) unawaited(_finalize());
     super.dispose();
@@ -333,6 +354,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                       bestScore: _bestAtStart,
                       onPause: _pause,
                       onUndo: _undo,
+                      onHint: _hint,
+                      hintReady: _hintReady,
                       goalText: level?.goalText,
                       showUndo: level?.undoAllowed ?? true,
                     ),

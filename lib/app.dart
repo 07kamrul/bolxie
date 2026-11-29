@@ -1,5 +1,6 @@
 import 'package:bloxie/core/services/service_locator.dart';
 import 'package:bloxie/core/theme/app_theme.dart';
+import 'package:bloxie/core/theme/breakpoints.dart';
 import 'package:bloxie/core/theme/skins.dart';
 import 'package:bloxie/features/daily_reward/bloc/daily_reward_cubit.dart';
 import 'package:bloxie/features/home/home_screen.dart';
@@ -33,6 +34,18 @@ class BloxieApp extends StatelessWidget {
             title: 'Bloxie',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.of(skin),
+            builder: (context, child) {
+              final media = MediaQuery.of(context);
+              return MediaQuery(
+                data: media.copyWith(
+                  textScaler: media.textScaler.clamp(
+                    minScaleFactor: Breakpoints.minTextScale,
+                    maxScaleFactor: Breakpoints.maxTextScale,
+                  ),
+                ),
+                child: child ?? const SizedBox.shrink(),
+              );
+            },
             home: const HomeScreen(),
           );
         },

@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:ui';
 
 import 'package:bloxie/core/constants/game_constants.dart';
+import 'package:bloxie/core/theme/breakpoints.dart';
 
 /// Pure layout maths for the play area. All values are in canvas px.
 ///
@@ -28,7 +29,7 @@ class GameLayout {
   }
 
   /// Width / height above which the side-by-side layout is used.
-  static const double wideAspect = 1.15;
+  static const double wideAspect = Breakpoints.wideAspect;
   static const double maxBoardSize = 640;
   static const double maxTrayExtent = 720;
   static const double minHitExtent = 48;
