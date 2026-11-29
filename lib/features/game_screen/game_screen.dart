@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloxie/core/constants/economy_constants.dart';
 import 'package:bloxie/core/constants/game_constants.dart';
+import 'package:bloxie/core/constants/review_config.dart';
 import 'package:bloxie/core/services/service_locator.dart';
 import 'package:bloxie/core/theme/skins.dart';
 import 'package:bloxie/features/common/constrained_content.dart';
@@ -26,6 +27,8 @@ import 'package:bloxie/services/ads/ad_service.dart';
 import 'package:bloxie/services/analytics/analytics_service.dart';
 import 'package:bloxie/services/audio/audio_service.dart';
 import 'package:bloxie/services/audio/haptics_service.dart';
+import 'package:bloxie/services/review/review_prompt_policy.dart';
+import 'package:bloxie/services/review/review_service.dart';
 import 'package:bloxie/services/storage/prefs_repository.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/services.dart';
@@ -234,6 +237,26 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       ),
     );
     setState(() => _over = state);
+    _maybeRequestReview(isNewBest: state.score > _bestAtStart);
+  }
+
+  /// Asks for a store rating after a positive moment, rarely (see policy).
+  void _maybeRequestReview({required bool isNewBest}) {
+    final policy = sl<ReviewPromptPolicy>();
+    final now = DateTime.now();
+    if (!policy.shouldPrompt(
+      isNewBest: isNewBest,
+      gamesPlayed: sl<StatsCubit>().state.gamesPlayed,
+      now: now,
+    )) {
+      return;
+    }
+    unawaited(policy.markPrompted(now));
+    unawaited(
+      Future<void>.delayed(ReviewConfig.promptDelay, () {
+        if (mounted) unawaited(sl<ReviewService>().requestReview());
+      }),
+    );
   }
 
   /// Level end (win or loss). Saves progress and coins exactly once.
@@ -516,6 +539,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                             onRevive: () => unawaited(_revive()),
                             onPlayAgain: () => unawaited(_playAgain()),
                             onHome: () => unawaited(_goHome()),
+                            onShare: () => unawaited(
+                              sl<ShareService>().shareScore(over.score),
+                            ),
                           ),
                         ),
                     ],

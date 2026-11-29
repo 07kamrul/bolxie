@@ -5,7 +5,10 @@
     "display": "standalone",
     "background_color": "#1a1b26",
     "theme_color": "#1a1b26",
-    "description": "Bloxie - a block puzzle game.",
+    "description": "Free 8x8 block puzzle game. Clear lines, chain combos and beat your best score. Plays offline.",
+    "lang": "en",
+    "id": "./",
+    "categories": ["games", "puzzle", "entertainment"],
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

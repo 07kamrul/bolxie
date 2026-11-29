@@ -24,6 +24,7 @@ class PrefsRepository {
   static const _totalLines = 'total_lines';
   static const _lastClaim = 'daily_last_claim';
   static const _streak = 'daily_streak';
+  static const _lastReviewPrompt = 'last_review_prompt_ms';
 
   int get bestScore => _prefs.getInt(_bestScore) ?? 0;
   Future<void> setBestScore(int v) => _prefs.setInt(_bestScore, v);
@@ -114,4 +115,9 @@ class PrefsRepository {
     _levelStars,
     [for (final e in v.entries) '${e.key}:${e.value}']..sort(),
   );
+
+  /// Epoch ms of the last rating prompt, or null if never asked.
+  int? get lastReviewPromptMs => _prefs.getInt(_lastReviewPrompt);
+  Future<void> setLastReviewPromptMs(int v) =>
+      _prefs.setInt(_lastReviewPrompt, v);
 }

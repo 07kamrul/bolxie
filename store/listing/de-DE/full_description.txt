@@ -1,0 +1,13 @@
+Bloxie ist ein kostenloses Block-Puzzle, leicht zu lernen und schwer aus der Hand zu legen.
+
+Ziehe bunte Blöcke auf das 8x8-Feld und vervollständige Reihen und Spalten. Kette Combos, räume alles ab und schlage deinen Highscore.
+
+FUNKTIONEN
+- Endlosmodus und Level
+- Combos und Perfect-Clear-Bonus
+- Hinweise und Rückgängig
+- Tägliche Belohnungen und 5 Designs
+- Farbenblind-freundlicher Modus
+- Offline spielbar, keine Anmeldung
+
+Jetzt Bloxie laden und Linien räumen.

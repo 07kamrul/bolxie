@@ -1,0 +1,13 @@
+Bloxie é um quebra-cabeça de blocos gratuito, fácil de aprender e difícil de largar.
+
+Arraste blocos coloridos para o tabuleiro 8x8 e complete linhas e colunas para eliminá-las. Faça combos, limpe tudo e bata seu recorde.
+
+RECURSOS
+- Modo infinito e fases
+- Combos e bônus de limpeza perfeita
+- Dicas e desfazer
+- Recompensas diárias e 5 temas
+- Modo para daltônicos
+- Funciona offline e sem cadastro
+
+Baixe o Bloxie e comece a eliminar linhas.

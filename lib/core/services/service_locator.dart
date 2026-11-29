@@ -12,6 +12,8 @@ import 'package:bloxie/services/analytics/analytics_service.dart';
 import 'package:bloxie/services/audio/audio_service.dart';
 import 'package:bloxie/services/audio/haptics_service.dart';
 import 'package:bloxie/services/iap/iap_service.dart';
+import 'package:bloxie/services/review/review_prompt_policy.dart';
+import 'package:bloxie/services/review/review_service.dart';
 import 'package:bloxie/services/storage/prefs_repository.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -39,6 +41,15 @@ Future<void> setupServices() async {
     ..registerSingleton<PurchaseCubit>(purchase)
     ..registerSingleton<StatsCubit>(StatsCubit(prefs))
     ..registerSingleton<LevelProgressCubit>(LevelProgressCubit(prefs))
+    ..registerSingleton<ReviewPromptPolicy>(ReviewPromptPolicy(prefs))
+    ..registerSingleton<ReviewService>(
+      _isMobile ? StoreReviewService() : NoopReviewService(),
+    )
+    ..registerSingleton<ShareService>(
+      _isMobile || PlatformInfo.isWeb
+          ? SharePlusShareService()
+          : NoopShareService(),
+    )
     ..registerSingleton<ShopCubit>(
       ShopCubit(prefs: prefs, wallet: wallet, analytics: analytics),
     )

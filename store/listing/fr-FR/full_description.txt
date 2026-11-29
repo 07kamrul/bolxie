@@ -1,0 +1,13 @@
+Bloxie est un puzzle de blocs gratuit, facile à prendre en main et difficile à lâcher.
+
+Glissez des blocs colorés sur la grille 8x8 et complétez lignes et colonnes pour les effacer. Enchaînez les combos, réalisez un nettoyage parfait et battez votre record.
+
+FONCTIONNALITÉS
+- Mode infini et niveaux
+- Combos et bonus de nettoyage parfait
+- Indices et annulation
+- Récompenses quotidiennes et 5 thèmes
+- Mode daltonien
+- Jouable hors ligne, sans inscription
+
+Téléchargez Bloxie et commencez à effacer des lignes.

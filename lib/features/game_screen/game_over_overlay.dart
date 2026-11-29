@@ -16,6 +16,7 @@ class GameOverOverlay extends StatelessWidget {
     required this.onPlayAgain,
     required this.onHome,
     super.key,
+    this.onShare,
     this.showConfetti = true,
   });
 
@@ -28,6 +29,9 @@ class GameOverOverlay extends StatelessWidget {
   final VoidCallback onRevive;
   final VoidCallback onPlayAgain;
   final VoidCallback onHome;
+
+  /// Shares the score; the button is hidden when null.
+  final VoidCallback? onShare;
 
   /// Confetti plays on a new best unless Reduce Motion is on.
   final bool showConfetti;
@@ -100,6 +104,14 @@ class GameOverOverlay extends StatelessWidget {
                   child: const Text('PLAY AGAIN'),
                 ),
                 const SizedBox(height: 12),
+                if (onShare != null) ...[
+                  TextButton.icon(
+                    onPressed: isBusy ? null : onShare,
+                    icon: const Icon(Icons.share),
+                    label: const Text('SHARE SCORE'),
+                  ),
+                  const SizedBox(height: 4),
+                ],
                 TextButton(
                   onPressed: isBusy ? null : onHome,
                   child: const Text('HOME'),

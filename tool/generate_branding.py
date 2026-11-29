@@ -10,6 +10,7 @@ Outputs:
   assets/branding/splash_logo.png     (1152x1152 Android 12+ splash icon, fits the 2/3 circle mask)
   store/play_icon_512.png             (Play Store hi-res icon, not bundled)
   store/feature_graphic_1024x500.png  (Play Store feature graphic, not bundled)
+  web/og-image.png                    (1200x630 social/search preview card)
 """
 from pathlib import Path
 
@@ -136,6 +137,14 @@ def make_store_assets(master):
     graphic.save(STORE / "feature_graphic_1024x500.png")
 
 
+def make_og_image():
+    """1200x630 Open Graph card used for link previews and search results."""
+    card = gradient_bg(1200, BG_TOP, BG_BOTTOM, height=630)
+    draw_blocks(ImageDraw.Draw(card), 600, 315, unit=190, gap=26, colors=BLOCK_COLORS, radius=34)
+    (ROOT / "web").mkdir(exist_ok=True)
+    card.save(ROOT / "web" / "og-image.png")
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     master = make_master()
@@ -144,6 +153,7 @@ def main():
     make_logo()
     make_splash_logo()
     make_store_assets(master)
+    make_og_image()
     print(f"Branding assets written to {OUT} and {STORE}")
 
 

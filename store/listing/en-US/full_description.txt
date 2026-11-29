@@ -1,0 +1,14 @@
+Bloxie is a free block puzzle game that is easy to learn and hard to put down.
+
+Drag colourful blocks onto the 8x8 board and fill rows and columns to clear them. Chain clears for combos, go for a perfect clear, and beat your best score.
+
+FEATURES
+- Endless mode and level challenges
+- Combos, praise tiers and perfect-clear bonuses
+- Hints and undo when you are stuck
+- Daily rewards and coins to unlock 5 board themes
+- Colour-blind friendly patterns and reduced-motion option
+- Works offline, no Wi-Fi needed, no sign-up
+- Your progress is saved on your device
+
+Perfect for a quick brain game on your commute or a long relaxing session. Download Bloxie and start clearing lines today.

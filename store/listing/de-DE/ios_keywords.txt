@@ -1,0 +1,1 @@
+block puzzle,8x8,denkspiel,offline,gelegenheitsspiel

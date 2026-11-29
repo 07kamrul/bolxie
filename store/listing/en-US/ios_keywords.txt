@@ -1,0 +1,1 @@
+block puzzle,8x8,brain game,offline puzzle,line clear,casual,relaxing
