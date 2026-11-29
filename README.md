@@ -74,7 +74,7 @@ Replace them with your own files under the same names, or regenerate them with
 ## Play Store launch checklist
 
 **Identity**
-- [ ] Change the application id `com.example.bloxie` (`android/app/build.gradle.kts`
+- [x] Application id is `com.anshintech.bloxie` (`android/app/build.gradle.kts`
       `namespace` and `applicationId`, plus the Kotlin package path) and the iOS bundle id.
 - [ ] Replace the launcher icons (`flutter_launcher_icons` is the easiest route).
 

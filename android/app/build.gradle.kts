@@ -13,7 +13,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.bloxie"
+    namespace = "com.anshintech.bloxie"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -24,7 +24,7 @@ android {
 
     defaultConfig {
         // Change to your own unique id before publishing (also in namespace).
-        applicationId = "com.example.bloxie"
+        applicationId = "com.anshintech.bloxie"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion // google_mobile_ads requires API 23+

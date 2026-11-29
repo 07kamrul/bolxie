@@ -1,4 +1,4 @@
-package com.example.bloxie
+package com.anshintech.bloxie
 
 import io.flutter.embedding.android.FlutterActivity
 
