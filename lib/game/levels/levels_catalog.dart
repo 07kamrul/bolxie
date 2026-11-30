@@ -132,6 +132,26 @@ abstract final class LevelsCatalog {
 
   static int get count => all.length;
 
+  /// Display names for each world.
+  static const Map<int, String> worldNames = {
+    1: 'Basics',
+    2: 'Line Worker',
+    3: 'Tight Fit',
+    4: 'Stone Breakers',
+    5: 'Master',
+  };
+
+  static String worldName(int world) => worldNames[world] ?? 'World $world';
+
+  /// Levels of [world], in id order.
+  static List<LevelSpec> inWorld(int world) =>
+      all.where((l) => l.world == world).toList(growable: false);
+
+  /// True when [spec] is the first level using its goal type, so the intro
+  /// can explain the new mechanic.
+  static bool introducesGoal(LevelSpec spec) =>
+      all.firstWhere((l) => l.goal.type == spec.goal.type).id == spec.id;
+
   static List<LevelSpec> _build() {
     final levels = <LevelSpec>[];
 

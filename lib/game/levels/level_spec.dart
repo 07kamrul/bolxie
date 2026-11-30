@@ -1,4 +1,5 @@
 import 'package:bloxie/core/constants/game_constants.dart';
+import 'package:bloxie/core/constants/level_constants.dart';
 import 'package:bloxie/game/logic/board_state.dart';
 import 'package:flutter/foundation.dart';
 
@@ -137,13 +138,27 @@ class GameStateSnapshot {
   };
 }
 
-/// Computes stars from the final score once a level is won.
-int starsFor(LevelSpec spec, int score) {
+/// Computes stars once a level is won: score thresholds set the base, and
+/// finishing with at least [LevelConstants.efficientMovesRatio] of the move
+/// limit left earns one bonus star (capped at 3).
+int starsFor(LevelSpec spec, int score, {int? movesLeft}) {
   final t = spec.starThresholds;
-  if (score >= t[2]) return 3;
-  if (score >= t[1]) return 2;
-  return 1;
+  final base = score >= t[2]
+      ? 3
+      : score >= t[1]
+      ? 2
+      : 1;
+  final limit = spec.moveLimit;
+  final efficient =
+      limit != null &&
+      movesLeft != null &&
+      movesLeft >= (limit * LevelConstants.efficientMovesRatio).ceil();
+  final total = efficient ? base + 1 : base;
+  return total > LevelConstants.maxStars ? LevelConstants.maxStars : total;
 }
+
+/// Why a level run was lost.
+enum LevelFailReason { outOfMoves, noSpace }
 
 @immutable
 class LevelResult {
@@ -154,6 +169,9 @@ class LevelResult {
     required this.score,
     required this.linesCleared,
     required this.movesUsed,
+    this.goalProgress = 0,
+    this.goalTarget = 0,
+    this.failReason,
   });
 
   final int levelId;
@@ -164,4 +182,15 @@ class LevelResult {
   final int score;
   final int linesCleared;
   final int movesUsed;
+
+  /// Goal progress reached (clamped to [goalTarget]).
+  final int goalProgress;
+  final int goalTarget;
+
+  /// Null when won.
+  final LevelFailReason? failReason;
+
+  /// 0.0–1.0 share of the goal reached.
+  double get goalFraction =>
+      goalTarget <= 0 ? 0 : (goalProgress / goalTarget).clamp(0.0, 1.0);
 }

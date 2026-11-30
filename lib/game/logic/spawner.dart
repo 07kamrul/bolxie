@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:bloxie/core/constants/game_constants.dart';
+import 'package:bloxie/core/constants/level_constants.dart';
 import 'package:bloxie/game/logic/board_state.dart';
 import 'package:bloxie/game/logic/line_clear.dart';
 import 'package:bloxie/game/logic/placement.dart';
@@ -10,13 +11,21 @@ import 'package:bloxie/game/logic/shapes_catalog.dart';
 /// Deals trays of shapes with a fairness guarantee: if any shape can still be
 /// placed on the board, at least one tray entry is placeable.
 class Spawner {
-  Spawner({Random? random, List<ShapeDef>? catalog, this.bigShapeBias = 0})
-    : _random = random ?? Random(),
-      _catalog = catalog ?? ShapesCatalog.all;
+  Spawner({
+    Random? random,
+    List<ShapeDef>? catalog,
+    this.bigShapeBias = 0,
+    this.favoredColorIndex,
+  }) : _random = random ?? Random(),
+       _catalog = catalog ?? ShapesCatalog.all;
 
   /// 0.0–1.0 extra weight factor for big shapes, independent of score.
   /// Level mode sets this from the level spec; classic mode uses 0.
   final double bigShapeBias;
+
+  /// Level mode with a clear-color goal: shapes of this color are dealt
+  /// more often so the goal is always reachable.
+  final int? favoredColorIndex;
 
   final Random _random;
   final List<ShapeDef> _catalog;
@@ -115,11 +124,13 @@ class Spawner {
     final scoreBonus =
         min(score, _difficultyScoreCap) * 100 ~/ _difficultyScoreCap;
     final bonus = scoreBonus + (bigShapeBias * 100).round();
+    final favored = favoredColorIndex;
     return [
       for (final s in _catalog)
-        s.cellCount >= _bigShapeCells
-            ? s.weight * (100 + bonus) ~/ 100
-            : s.weight,
+        (s.cellCount >= _bigShapeCells
+                ? s.weight * (100 + bonus) ~/ 100
+                : s.weight) *
+            (s.colorIndex == favored ? LevelConstants.goalColorWeightBoost : 1),
     ];
   }
 

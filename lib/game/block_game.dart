@@ -107,6 +107,7 @@ class BlockGame extends FlameGame {
   /// When set, the game-over countdown fires the level-end callback with a
   /// loss instead of the classic game-over callback.
   bool _failAtCountdown = false;
+  LevelResult? _pendingLoss;
 
   /// Win waiting for its short celebration delay; driven by update().
   LevelResult? _pendingWin;
@@ -240,6 +241,7 @@ class BlockGame extends FlameGame {
             ? 0.35
             : _gameOverDelaySeconds;
         _failAtCountdown = true;
+        _pendingLoss = levelResult;
       }
       return true;
     }
@@ -368,12 +370,23 @@ class BlockGame extends FlameGame {
     return true;
   }
 
+  /// Level mode: continues an out-of-moves run with extra moves.
+  bool addMoves() {
+    if (!session.addMoves()) return false;
+    _levelFinished = false;
+    _gameOverCountdown = -1;
+    haptics.heavy();
+    _syncNotifiers();
+    return true;
+  }
+
   void restart() {
     session.start();
     _board?.resetAnimations();
     _gameOverCountdown = -1;
     _levelFinished = false;
     _failAtCountdown = false;
+    _pendingLoss = null;
     _pendingWin = null;
     _winCountdown = -1;
     _shakeLeft = 0;
@@ -416,17 +429,9 @@ class BlockGame extends FlameGame {
         haptics.heavy();
         if (_failAtCountdown) {
           _failAtCountdown = false;
-          final level = session.level!;
-          onLevelEnd?.call(
-            LevelResult(
-              levelId: level.id,
-              won: false,
-              stars: 0,
-              score: session.state.score,
-              linesCleared: session.state.linesCleared,
-              movesUsed: session.state.moves,
-            ),
-          );
+          final loss = _pendingLoss;
+          _pendingLoss = null;
+          if (loss != null) onLevelEnd?.call(loss);
         } else {
           onGameOver?.call(session.state);
         }

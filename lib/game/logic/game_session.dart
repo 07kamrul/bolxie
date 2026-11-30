@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:bloxie/core/constants/game_constants.dart';
+import 'package:bloxie/core/constants/level_constants.dart';
 import 'package:bloxie/game/levels/level_spec.dart';
 import 'package:bloxie/game/logic/board_state.dart';
 import 'package:bloxie/game/logic/line_clear.dart';
@@ -25,6 +26,7 @@ class GameState {
     required this.reviveUsed,
     this.movesLeft,
     this.colorCellsCleared = 0,
+    this.extraMovesUsed = false,
   });
 
   final BoardState board;
@@ -42,6 +44,9 @@ class GameState {
   /// Cells of the level goal's color cleared so far (level mode only).
   final int colorCellsCleared;
 
+  /// Level mode: the one-time extra-moves continue was used this run.
+  final bool extraMovesUsed;
+
   GameState copyWith({
     BoardState? board,
     List<ShapeDef?>? tray,
@@ -53,6 +58,7 @@ class GameState {
     bool? reviveUsed,
     Object? movesLeft = _unset,
     int? colorCellsCleared,
+    bool? extraMovesUsed,
   }) => GameState(
     board: board ?? this.board,
     tray: tray ?? this.tray,
@@ -64,6 +70,7 @@ class GameState {
     reviveUsed: reviveUsed ?? this.reviveUsed,
     movesLeft: movesLeft == _unset ? this.movesLeft : movesLeft as int?,
     colorCellsCleared: colorCellsCleared ?? this.colorCellsCleared,
+    extraMovesUsed: extraMovesUsed ?? this.extraMovesUsed,
   );
 
   static const _unset = Object();
@@ -120,6 +127,9 @@ class GameSession {
         random: random,
         catalog: _catalogFor(spec),
         bigShapeBias: spec.bigShapeBias,
+        favoredColorIndex: spec.goal.type == LevelGoalType.clearColor
+            ? spec.goal.colorIndex
+            : null,
       ),
       _level = spec,
       _initialBlockers = spec.buildBoard().blockerCount;
@@ -280,16 +290,49 @@ class GameSession {
     final level = _level;
     if (level == null) return null;
     final won = goalProgress >= level.goal.target;
-    final lost = !won && ((_state.movesLeft ?? 1) <= 0 || _state.isGameOver);
-    if (!won && !lost) return null;
+    final LevelFailReason? reason;
+    if (won) {
+      reason = null;
+    } else if (_state.isGameOver) {
+      reason = LevelFailReason.noSpace;
+    } else if ((_state.movesLeft ?? 1) <= 0) {
+      reason = LevelFailReason.outOfMoves;
+    } else {
+      return null;
+    }
     return LevelResult(
       levelId: level.id,
       won: won,
-      stars: won ? starsFor(level, _state.score) : 0,
+      stars: won
+          ? starsFor(level, _state.score, movesLeft: _state.movesLeft)
+          : 0,
       score: _state.score,
       linesCleared: _state.linesCleared,
       movesUsed: _state.moves,
+      goalProgress: goalProgress,
+      goalTarget: level.goal.target,
+      failReason: reason,
     );
+  }
+
+  /// True when the run ended only because the move limit ran out and the
+  /// one-time extra-moves continue is still available.
+  bool get canAddMoves =>
+      _level?.moveLimit != null &&
+      (_state.movesLeft ?? 1) <= 0 &&
+      !_state.isGameOver &&
+      !_state.extraMovesUsed &&
+      goalProgress < _level!.goal.target;
+
+  /// Grants [LevelConstants.extraMoves] more placements. Single use per run.
+  bool addMoves() {
+    if (!canAddMoves) return false;
+    _undoSnapshot = null;
+    _state = _state.copyWith(
+      movesLeft: LevelConstants.extraMoves,
+      extraMovesUsed: true,
+    );
+    return true;
   }
 
   /// Reverts the last move. Returns false if there is nothing to undo.

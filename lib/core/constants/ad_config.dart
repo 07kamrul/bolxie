@@ -24,6 +24,7 @@ abstract final class AdConfig {
   static const Map<String, Duration> freeRewardCooldowns = {
     'undo': Duration(seconds: 30),
     'revive': Duration(minutes: 2),
+    'extra_moves': Duration(minutes: 2),
     'free_coins': Duration(minutes: 5),
   };
 

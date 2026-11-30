@@ -57,6 +57,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   GameState? _over;
   LevelResult? _levelResult;
+  LevelCompletion _completion = LevelCompletion.none;
   bool _isPaused = false;
   bool _isBusy = false;
   bool _isFinalized = false;
@@ -261,24 +262,57 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   /// Level end (win or loss). Saves progress and coins exactly once.
   /// A loss may be revived and end again; a win always ends the run.
-  void _handleLevelEnd(LevelResult result) {
+  /// A loss may be revived or extended and end again; a win always ends it.
+  Future<void> _handleLevelEnd(LevelResult result) async {
     if (!mounted) return;
-    if (!_levelStatsRecorded && (result.won || !_canReviveLevel)) {
+    if (!_levelStatsRecorded && (result.won || !_canContinueLevel)) {
       _recordLevelStats(result);
     }
+    var completion = LevelCompletion.none;
     if (result.won) {
-      unawaited(sl<LevelProgressCubit>().completeLevel(result));
-      final coins =
-          EconomyConstants.levelStarCoins[(result.stars - 1).clamp(0, 2)];
-      unawaited(sl<WalletCubit>().addCoins(coins));
+      completion = await sl<LevelProgressCubit>().completeLevel(result);
+      if (completion.coinsAwarded > 0) {
+        unawaited(sl<WalletCubit>().addCoins(completion.coinsAwarded));
+      }
+      unawaited(sl<AudioService>().play(Sfx.best));
     }
-    setState(() => _levelResult = result);
+    if (!mounted) return;
+    setState(() {
+      _levelResult = result;
+      _completion = completion;
+    });
   }
 
   bool get _canReviveLevel =>
       (widget.level?.reviveAllowed ?? false) &&
       _game.session.state.isGameOver &&
       !_game.session.state.reviveUsed;
+
+  bool get _canAddMoves => _isLevelMode && _game.session.canAddMoves;
+
+  bool get _canContinueLevel => _canReviveLevel || _canAddMoves;
+
+  /// Level mode: rewarded "+N moves" continue after running out of moves.
+  Future<void> _addMoves() async {
+    if (_isBusy) return;
+    setState(() => _isBusy = true);
+    final earned = await sl<AdService>().showRewarded(AdPlacement.extraMoves);
+    if (!mounted) return;
+    if (earned && _game.addMoves()) {
+      setState(() {
+        _levelResult = null;
+        _isBusy = false;
+      });
+      return;
+    }
+    setState(() => _isBusy = false);
+    showSnack(
+      context,
+      RewardLabels.unavailable(
+        sl<AdService>().cooldownRemaining(AdPlacement.extraMoves),
+      ),
+    );
+  }
 
   void _recordLevelStats(LevelResult result) {
     _levelStatsRecorded = true;
@@ -371,6 +405,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     setState(() {
       _over = null;
       _levelResult = null;
+      _completion = LevelCompletion.none;
       _isPaused = false;
       _isBusy = false;
     });
@@ -466,7 +501,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                               onUndo: _undo,
                               onHint: _hint,
                               hintReady: _hintReady,
-                              goalText: level?.goalText,
+                              goal: level?.goal,
                               showUndo: level?.undoAllowed ?? true,
                             ),
                           ),
@@ -486,6 +521,10 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                           child: LevelIntroOverlay(
                             spec: level,
                             onStart: _startLevel,
+                            bestStars: sl<LevelProgressCubit>().state.starsFor(
+                              level.id,
+                            ),
+                            showTip: LevelsCatalog.introducesGoal(level),
                           ),
                         ),
                       if (_isPaused)
@@ -494,6 +533,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                             onResume: _resume,
                             onRestart: () => unawaited(_playAgain()),
                             onHome: () => unawaited(_goHome()),
+                            homeLabel: _isLevelMode ? 'LEVELS' : 'HOME',
                           ),
                         ),
                       if (levelResult != null && level != null)
@@ -501,11 +541,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                           child: levelResult.won
                               ? LevelCompleteOverlay(
                                   result: levelResult,
-                                  coinsEarned:
-                                      EconomyConstants
-                                          .levelStarCoins[(levelResult.stars -
-                                              1)
-                                          .clamp(0, 2)],
+                                  coinsEarned: _completion.coinsAwarded,
+                                  isNewBest: _completion.isNewBest(
+                                    levelResult.stars,
+                                  ),
+                                  worldCompleted: _completion.worldCompleted,
+                                  animate:
+                                      !sl<SettingsCubit>().state.reduceMotion,
                                   hasNextLevel:
                                       levelResult.levelId < LevelsCatalog.count,
                                   isBusy: _isBusy,
@@ -516,6 +558,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                               : LevelFailedOverlay(
                                   result: levelResult,
                                   canRevive: _canReviveLevel,
+                                  canAddMoves: _canAddMoves,
+                                  onAddMoves: () => unawaited(_addMoves()),
                                   isBusy: _isBusy,
                                   onRevive: () => unawaited(_revive()),
                                   onRetry: () => unawaited(_playAgain()),

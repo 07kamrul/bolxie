@@ -109,4 +109,38 @@ void main() {
     expect(starsFor(level, level.starThresholds[1]), 2);
     expect(starsFor(level, level.starThresholds[2]), 3);
   });
+
+  test('every stone goal is reachable from its prefill', () {
+    for (final level in LevelsCatalog.all.where(
+      (l) => l.goal.type == LevelGoalType.clearBlockers,
+    )) {
+      expect(
+        level.goal.target,
+        lessThanOrEqualTo(level.buildBoard().blockerCount),
+        reason: 'level ${level.id}',
+      );
+    }
+  });
+
+  test('every color goal color can be dealt', () {
+    for (final level in LevelsCatalog.all.where(
+      (l) => l.goal.type == LevelGoalType.clearColor,
+    )) {
+      final ids = level.allowedShapeIds;
+      final shapes = ids == null
+          ? ShapesCatalog.all
+          : [for (final id in ids) ShapesCatalog.byId(id)];
+      expect(
+        shapes.any((s) => s.colorIndex == level.goal.colorIndex),
+        isTrue,
+        reason: 'level ${level.id}',
+      );
+    }
+  });
+
+  test('introducesGoal marks only the first level of each goal type', () {
+    final firsts = LevelsCatalog.all.where(LevelsCatalog.introducesGoal);
+    expect(firsts.map((l) => l.goal.type).toSet().length, firsts.length);
+    expect(LevelsCatalog.introducesGoal(LevelsCatalog.byId(1)), isTrue);
+  });
 }

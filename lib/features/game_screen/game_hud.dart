@@ -3,7 +3,9 @@ import 'package:bloxie/core/theme/app_tokens.dart';
 import 'package:bloxie/core/theme/breakpoints.dart';
 import 'package:bloxie/features/common/reward_labels.dart';
 import 'package:bloxie/features/game_screen/combo_meter.dart';
+import 'package:bloxie/features/levels/level_goal_chip.dart';
 import 'package:bloxie/game/block_game.dart';
+import 'package:bloxie/game/levels/level_spec.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,7 +17,7 @@ class GameHud extends StatelessWidget {
     required this.onUndo,
     required this.onHint,
     required this.hintReady,
-    this.goalText,
+    this.goal,
     this.showUndo = true,
     super.key,
   });
@@ -29,13 +31,13 @@ class GameHud extends StatelessWidget {
   /// False while the free hint is cooling down.
   final ValueListenable<bool> hintReady;
 
-  /// Level mode: shows the goal and remaining moves instead of BEST.
-  final String? goalText;
+  /// Level mode: shows goal progress and remaining moves instead of BEST.
+  final LevelGoal? goal;
 
   /// Level mode can disable undo entirely.
   final bool showUndo;
 
-  bool get _isLevelMode => goalText != null;
+  bool get _isLevelMode => goal != null;
 
   static const Duration _countUp = Duration(milliseconds: 350);
 
@@ -89,19 +91,15 @@ class GameHud extends StatelessWidget {
                           duration: const Duration(milliseconds: 200),
                           child: _isLevelMode
                               ? ValueListenableBuilder<int>(
+                                  key: const ValueKey('goal'),
                                   valueListenable: game.goalProgress,
-                                  builder: (_, progress, __) =>
+                                  builder: (_, progress, _) =>
                                       ValueListenableBuilder<int?>(
                                         valueListenable: game.movesLeft,
-                                        builder: (_, moves, ___) => Text(
-                                          '$goalText · MOVES ${moves ?? '∞'}',
-                                          key: const ValueKey('goal'),
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            letterSpacing: 1.2,
-                                            fontWeight: FontWeight.w800,
-                                            color: AppColors.blue,
-                                          ),
+                                        builder: (_, moves, _) => LevelGoalChip(
+                                          goal: goal!,
+                                          progress: progress,
+                                          movesLeft: moves,
                                         ),
                                       ),
                                 )

@@ -5,6 +5,9 @@ import 'package:bloxie/core/platform/platform_info.dart';
 abstract final class RewardLabels {
   static String get revive => PlatformInfo.isWeb ? 'REVIVE' : 'REVIVE (AD)';
 
+  static String extraMoves(int n) =>
+      PlatformInfo.isWeb ? '+$n MOVES' : '+$n MOVES (AD)';
+
   static String get undoTooltip =>
       PlatformInfo.isWeb ? 'Undo' : 'Undo (watch ad)';
 

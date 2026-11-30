@@ -8,12 +8,16 @@ class PauseOverlay extends StatelessWidget {
     required this.onResume,
     required this.onRestart,
     required this.onHome,
+    this.homeLabel = 'HOME',
     super.key,
   });
 
   final VoidCallback onResume;
   final VoidCallback onRestart;
   final VoidCallback onHome;
+
+  /// Level mode returns to the level map instead of home.
+  final String homeLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +39,7 @@ class PauseOverlay extends StatelessWidget {
               child: const Text('RESTART'),
             ),
             const SizedBox(height: 12),
-            FilledButton.tonal(onPressed: onHome, child: const Text('HOME')),
+            FilledButton.tonal(onPressed: onHome, child: Text(homeLabel)),
             const SizedBox(height: 24),
             BlocBuilder<SettingsCubit, SettingsState>(
               builder: (context, s) => Row(

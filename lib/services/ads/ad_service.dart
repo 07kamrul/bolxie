@@ -11,6 +11,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 abstract final class AdPlacement {
   static const revive = 'revive';
   static const undo = 'undo';
+  static const extraMoves = 'extra_moves';
   static const coins = 'free_coins';
   static const gameOver = 'game_over';
 }

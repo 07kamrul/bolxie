@@ -10,6 +10,7 @@ import 'package:bloxie/features/common/pressable_scale.dart';
 import 'package:bloxie/features/daily_reward/bloc/daily_reward_cubit.dart';
 import 'package:bloxie/features/daily_reward/daily_reward_sheet.dart';
 import 'package:bloxie/features/game_screen/game_screen.dart';
+import 'package:bloxie/features/levels/bloc/level_progress_cubit.dart';
 import 'package:bloxie/features/levels/level_select_screen.dart';
 import 'package:bloxie/features/settings/settings_screen.dart';
 import 'package:bloxie/features/shop/shop_screen.dart';
@@ -214,7 +215,11 @@ class _Menu extends StatelessWidget {
           child: FilledButton.tonalIcon(
             onPressed: onLevels,
             icon: const Icon(Icons.grid_view_rounded, size: 26),
-            label: const Text('LEVELS'),
+            label: BlocBuilder<LevelProgressCubit, LevelProgressState>(
+              builder: (_, p) => Text(
+                p.totalStars == 0 ? 'LEVELS' : 'LEVEL ${p.currentLevel}',
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 24),
