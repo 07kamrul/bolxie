@@ -4,6 +4,7 @@ import 'package:bloxie/core/theme/breakpoints.dart';
 import 'package:bloxie/core/theme/skins.dart';
 import 'package:bloxie/features/daily_reward/bloc/daily_reward_cubit.dart';
 import 'package:bloxie/features/home/home_screen.dart';
+import 'package:bloxie/features/levels/bloc/level_progress_cubit.dart';
 import 'package:bloxie/features/settings/bloc/settings_cubit.dart';
 import 'package:bloxie/features/shop/bloc/shop_cubit.dart';
 import 'package:bloxie/features/stats/bloc/stats_cubit.dart';
@@ -25,6 +26,7 @@ class BloxieApp extends StatelessWidget {
         BlocProvider.value(value: sl<ShopCubit>()),
         BlocProvider.value(value: sl<DailyRewardCubit>()),
         BlocProvider.value(value: sl<StatsCubit>()),
+        BlocProvider.value(value: sl<LevelProgressCubit>()),
       ],
       child: BlocBuilder<ShopCubit, ShopState>(
         buildWhen: (a, b) => a.selectedId != b.selectedId,
