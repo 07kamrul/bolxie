@@ -6,6 +6,7 @@ Outputs (store/itch/):
   banner_960x240.png       page banner (itch shows it at max 960 wide)
   background_1920x1080.png page background (dark, faint scattered blocks)
   embed_bg_640x360.png     shown behind the "Run game" button
+  youtube_thumbnail_1280x720.png  trailer thumbnail (needs 02_gameplay.png)
 """
 import random
 from pathlib import Path
@@ -114,8 +115,51 @@ def make_embed_bg():
     img.convert("RGB").save(OUT / "embed_bg_640x360.png", optimize=True)
 
 
+def phone_frame(shot_path, height):
+    """Gameplay screenshot in a rounded phone bezel with a soft drop shadow."""
+    shot = Image.open(shot_path).convert("RGBA")
+    shot = shot.resize((round(shot.width * height / shot.height), height), Image.LANCZOS)
+    bezel, radius = 14, 36
+    w, h = shot.width + bezel * 2, shot.height + bezel * 2
+    frame = Image.new("RGBA", (w, h))
+    ImageDraw.Draw(frame).rounded_rectangle((0, 0, w - 1, h - 1), radius=radius,
+                                            fill=(20, 16, 44, 255), outline=(124, 92, 255), width=3)
+    mask = Image.new("L", shot.size)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, shot.width - 1, shot.height - 1),
+                                           radius=radius - bezel, fill=255)
+    frame.paste(shot, (bezel, bezel), mask)
+    pad = 40
+    out = Image.new("RGBA", (w + pad * 2, h + pad * 2))
+    shadow = Image.new("L", out.size)
+    ImageDraw.Draw(shadow).rounded_rectangle((pad, pad + 12, pad + w, pad + h + 12), radius=radius, fill=160)
+    out.putalpha(shadow.filter(ImageFilter.GaussianBlur(18)))
+    out.alpha_composite(frame, (pad, pad))
+    return out
+
+
+def make_youtube_thumbnail():
+    w, h = 1280, 720
+    img = gradient(w, h)
+    scatter_blocks(img, 40, (30, 80), 60, random.Random(SEED + 3), keep_out=(40, 120, 700, 620))
+    phone = phone_frame(OUT / "02_gameplay.png", 640)
+    img.alpha_composite(phone, (w - phone.width - 30, (h - phone.height) // 2))
+
+    draw = ImageDraw.Draw(img)
+    draw_blocks(draw, 120, 175, 56, 10, BLOCK_COLORS, 12)
+    mark = wordmark(150)
+    img.alpha_composite(mark, (40, 215))
+    lines = [("8×8 BLOCK PUZZLE", font(58), (238, 234, 255)),
+             ("Play free in your browser", font(40), (255, 184, 77))]
+    y = 215 + mark.height + 6
+    for text, f, color in lines:
+        draw.text((72, y), text, font=f, fill=color)
+        y += f.size + 22
+    img.convert("RGB").save(OUT / "youtube_thumbnail_1280x720.png", optimize=True)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    make_youtube_thumbnail()
     make_banner()
     make_background()
     make_embed_bg()
