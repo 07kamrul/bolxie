@@ -7,6 +7,7 @@ Outputs (store/itch/):
   background_1920x1080.png page background (dark, faint scattered blocks)
   embed_bg_640x360.png     shown behind the "Run game" button
   youtube_thumbnail_1280x720.png  trailer thumbnail (needs 02_gameplay.png)
+  cover_1280x720.png       devlog/post cover image (16:9)
 """
 import random
 from pathlib import Path
@@ -157,9 +158,27 @@ def make_youtube_thumbnail():
     img.convert("RGB").save(OUT / "youtube_thumbnail_1280x720.png", optimize=True)
 
 
+def make_cover_image():
+    """itch.io post cover: 16:9, title + phone readable even at small sizes."""
+    w, h = 1280, 720
+    img = gradient(w, h)
+    scatter_blocks(img, 45, (30, 90), 60, random.Random(SEED + 4), keep_out=(50, 100, 720, 620))
+    phone = phone_frame(OUT / "02_gameplay.png", 580)
+    img.alpha_composite(phone, (w - phone.width + 10, (h - phone.height) // 2))
+    draw = ImageDraw.Draw(img)
+    draw_blocks(draw, 130, 150, 62, 11, BLOCK_COLORS, 13)
+    mark = wordmark(140)
+    img.alpha_composite(mark, (50, 185))
+    tag = "FREE 8x8 BLOCK PUZZLE — PLAY IN YOUR BROWSER"
+    f = font(48)
+    draw.text((54, 195 + mark.height + 4), tag, font=f, fill=(255, 184, 77))
+    img.convert("RGB").save(OUT / "cover_1280x720.png", optimize=True)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     make_youtube_thumbnail()
+    make_cover_image()
     make_banner()
     make_background()
     make_embed_bg()
