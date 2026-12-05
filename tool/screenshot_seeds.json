@@ -1,0 +1,52 @@
+{
+  "_comment": "Staged states for itch.io screenshots, see store/itch/README.md. Boards are 8 strings of 8 chars: '.' empty, '1'-'7' palette colour (colorIndex + 1). Tray ids must exist in lib/game/logic/shapes_catalog.dart. Prefs go to browser localStorage as 'flutter.<key>' = JSON value. daily_last_claim is set to today's date at capture time.",
+  "basePrefs": {
+    "tutorial_seen": true,
+    "best_score": 4820,
+    "coins": 1350,
+    "games_played": 42,
+    "total_lines": 615,
+    "sound_on": false,
+    "music_on": false,
+    "selected_skin": "neon",
+    "unlocked_skins": ["candy", "neon", "sunset"],
+    "highest_unlocked_level": 9,
+    "level_stars": ["1:3", "2:3", "3:3", "4:2", "5:3", "6:2", "7:3", "8:1"]
+  },
+  "games": {
+    "crossClear": {
+      "rows": [
+        "..22..33",
+        "...2..33",
+        "1114.6..",
+        "..5455.7",
+        "..5455.7",
+        "446.2277",
+        "3365511.",
+        "336551.."
+      ],
+      "tray": ["single", "l3", "sq2"],
+      "score": 1240,
+      "combo": 2,
+      "lines": 18,
+      "moves": 31
+    },
+    "skinShowcase": {
+      "rows": [
+        "77..111.",
+        "7.....1.",
+        "3333....",
+        "...22.55",
+        "66.22.55",
+        "6...4444",
+        "6.11..3.",
+        "..112233"
+      ],
+      "tray": ["t1", "h3", "sq2"],
+      "score": 2310,
+      "combo": 1,
+      "lines": 34,
+      "moves": 52
+    }
+  }
+}
