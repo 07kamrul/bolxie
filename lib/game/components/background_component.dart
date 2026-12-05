@@ -5,7 +5,11 @@ import 'package:bloxie/core/theme/game_skin.dart';
 import 'package:flame/components.dart';
 
 class _Drifter {
-  _Drifter(this.x, this.y, this.size, this.speed, this.phase, this.color);
+  _Drifter(this.x, this.y, this.size, this.speed, this.phase, this.color)
+    : shape = RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset.zero, width: size, height: size),
+        Radius.circular(size * 0.22),
+      );
 
   double x;
   double y;
@@ -13,6 +17,9 @@ class _Drifter {
   final double speed;
   final double phase;
   final Color color;
+
+  /// Rounded square centred on the origin; built once, reused every frame.
+  final RRect shape;
 }
 
 /// Skin gradient plus slow, faint blocks drifting upward. The drifters are
@@ -84,13 +91,7 @@ class BackgroundComponent extends Component {
         ..save()
         ..translate(d.x + sin(_clock * 0.6 + d.phase) * d.size * 0.4, d.y)
         ..rotate(sin(_clock * 0.3 + d.phase) * 0.4)
-        ..drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromCenter(center: Offset.zero, width: d.size, height: d.size),
-            Radius.circular(d.size * 0.22),
-          ),
-          _blockPaint,
-        )
+        ..drawRRect(d.shape, _blockPaint)
         ..restore();
     }
   }
