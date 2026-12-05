@@ -1,3 +1,4 @@
+import 'package:bloxie/core/theme/app_tokens.dart';
 import 'package:bloxie/features/common/constrained_content.dart';
 import 'package:bloxie/features/settings/bloc/settings_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -31,7 +32,7 @@ class PauseOverlay extends StatelessWidget {
               'PAUSED',
               style: TextStyle(fontSize: 40, fontWeight: FontWeight.w900),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.lg),
             FilledButton(onPressed: onResume, child: const Text('RESUME')),
             const SizedBox(height: 12),
             FilledButton.tonal(
@@ -40,7 +41,7 @@ class PauseOverlay extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             FilledButton.tonal(onPressed: onHome, child: Text(homeLabel)),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.lg),
             BlocBuilder<SettingsCubit, SettingsState>(
               builder: (context, s) => Row(
                 mainAxisSize: MainAxisSize.min,
@@ -51,14 +52,14 @@ class PauseOverlay extends StatelessWidget {
                     icon: Icon(s.soundOn ? Icons.volume_up : Icons.volume_off),
                     tooltip: 'Sound',
                   ),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: AppSpacing.md),
                   IconButton.filledTonal(
                     onPressed: () =>
                         context.read<SettingsCubit>().toggleMusic(),
                     icon: Icon(s.musicOn ? Icons.music_note : Icons.music_off),
                     tooltip: 'Music',
                   ),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: AppSpacing.md),
                   IconButton.filledTonal(
                     onPressed: () =>
                         context.read<SettingsCubit>().toggleHaptics(),

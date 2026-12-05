@@ -1,3 +1,4 @@
+import 'package:bloxie/core/theme/app_tokens.dart';
 import 'package:bloxie/features/common/constrained_content.dart';
 import 'package:bloxie/features/common/gradient_scaffold.dart';
 import 'package:bloxie/features/stats/bloc/stats_cubit.dart';
@@ -60,7 +61,7 @@ class _StatCard extends StatelessWidget {
         child: Row(
           children: [
             Icon(icon, size: 36),
-            const SizedBox(width: 16),
+            const SizedBox(width: AppSpacing.md),
             Expanded(child: Text(label, style: const TextStyle(fontSize: 18))),
             Text(
               value,

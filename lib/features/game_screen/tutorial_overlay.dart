@@ -1,3 +1,4 @@
+import 'package:bloxie/core/theme/app_tokens.dart';
 import 'package:bloxie/features/common/constrained_content.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,7 +56,7 @@ class _TutorialOverlayState extends State<TutorialOverlay> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(icon, size: 72),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.md),
                 Text(
                   title,
                   textAlign: TextAlign.center,
@@ -64,13 +65,13 @@ class _TutorialOverlayState extends State<TutorialOverlay> {
                     fontWeight: FontWeight.w900,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 Text(
                   body,
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 16, color: Colors.white70),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: AppSpacing.lg),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -78,7 +79,9 @@ class _TutorialOverlayState extends State<TutorialOverlay> {
                       Container(
                         width: 8,
                         height: 8,
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xs,
+                        ),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: i == _index ? Colors.white : Colors.white24,
@@ -86,7 +89,7 @@ class _TutorialOverlayState extends State<TutorialOverlay> {
                       ),
                   ],
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: AppSpacing.lg),
                 FilledButton(
                   onPressed: _next,
                   child: Text(isLast ? "LET'S PLAY" : 'NEXT'),

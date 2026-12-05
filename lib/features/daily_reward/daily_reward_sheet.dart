@@ -1,4 +1,5 @@
 import 'package:bloxie/core/constants/economy_constants.dart';
+import 'package:bloxie/core/theme/app_tokens.dart';
 import 'package:bloxie/features/common/snack.dart';
 import 'package:bloxie/features/daily_reward/bloc/daily_reward_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -34,7 +35,7 @@ class _DailyRewardSheet extends StatelessWidget {
                   'Daily Reward',
                   style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpacing.xs),
                 const Text('Come back every day for bigger rewards'),
                 const SizedBox(height: 20),
                 Wrap(
@@ -51,7 +52,7 @@ class _DailyRewardSheet extends StatelessWidget {
                       ),
                   ],
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: AppSpacing.lg),
                 FilledButton(
                   onPressed: state.canClaim
                       ? () async {
@@ -98,7 +99,7 @@ class _DayTile extends StatelessWidget {
         color: isNext
             ? scheme.primary.withValues(alpha: 0.35)
             : scheme.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadii.chip),
         border: Border.all(
           color: isNext ? scheme.primary : Colors.transparent,
           width: 2,
@@ -106,7 +107,10 @@ class _DayTile extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Text('Day $day', style: const TextStyle(fontSize: 12)),
+          Text(
+            'Day $day',
+            style: const TextStyle(fontSize: AppTypography.caption),
+          ),
           const SizedBox(height: 6),
           Icon(
             isClaimed ? Icons.check_circle : Icons.monetization_on,

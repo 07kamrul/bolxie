@@ -1,3 +1,4 @@
+import 'package:bloxie/core/theme/app_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Centres [child] and caps its width so screens stay readable on tablets,
@@ -32,7 +33,10 @@ class ScrollableCenter extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) => SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+      padding: const EdgeInsets.symmetric(
+        vertical: AppSpacing.md,
+        horizontal: AppSpacing.lg,
+      ),
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: constraints.maxHeight - 32),
         child: Center(child: child),

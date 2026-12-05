@@ -80,7 +80,7 @@ class PurchaseCubit extends Cubit<PurchaseState> {
     emit(state.copyWith(isBusy: true));
     await _iap.restore();
     // Restores with nothing to restore emit no event; release the busy flag.
-    Timer(const Duration(seconds: 8), () {
+    Timer(IapConfig.restoreTimeout, () {
       if (!isClosed && state.isBusy) {
         emit(state.copyWith(isBusy: false, message: 'No purchases to restore'));
       }

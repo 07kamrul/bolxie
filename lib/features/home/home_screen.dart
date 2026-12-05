@@ -81,7 +81,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             onPush: _push,
           );
           return Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: Column(
               children: [
                 const Align(
@@ -152,7 +152,7 @@ class _Title extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         Text(
           'BEST  $best',
           style: const TextStyle(fontSize: 18, letterSpacing: 2),
@@ -222,7 +222,7 @@ class _Menu extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpacing.lg),
         Wrap(
           alignment: WrapAlignment.center,
           spacing: 20,
@@ -290,7 +290,7 @@ class _RoundButton extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        Text(label, style: const TextStyle(fontSize: 12)),
+        Text(label, style: const TextStyle(fontSize: AppTypography.caption)),
       ],
     );
   }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloxie/core/constants/economy_constants.dart';
 import 'package:bloxie/core/platform/platform_info.dart';
 import 'package:bloxie/core/services/service_locator.dart';
+import 'package:bloxie/core/theme/app_tokens.dart';
 import 'package:bloxie/core/theme/skins.dart';
 import 'package:bloxie/features/common/coin_chip.dart';
 import 'package:bloxie/features/common/constrained_content.dart';
@@ -102,12 +103,15 @@ class _ShopScreenState extends State<ShopScreen> {
     return GradientScaffold(
       appBar: AppBar(
         title: const Text('Themes'),
-        actions: const [CoinChip(), SizedBox(width: 16)],
+        actions: const [
+          CoinChip(),
+          SizedBox(width: AppSpacing.md),
+        ],
       ),
       body: BlocBuilder<ShopCubit, ShopState>(
         builder: (context, shop) => ConstrainedContent(
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppSpacing.md),
             children: [
               OutlinedButton.icon(
                 onPressed: _isWatching || _cooldown > Duration.zero
@@ -123,7 +127,7 @@ class _ShopScreenState extends State<ShopScreen> {
                   minimumSize: const Size.fromHeight(52),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
               for (final skin in Skins.all)
                 ThemeCard(
                   skin: skin,

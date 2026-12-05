@@ -37,7 +37,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
     Scrollable.ensureVisible(
       ctx,
       alignment: 0.4,
-      duration: const Duration(milliseconds: 400),
+      duration: _scrollDuration,
       curve: Curves.easeOutCubic,
     );
   }
@@ -53,6 +53,9 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
     showSnack(context, 'Beat level ${spec.id - 1} to unlock level ${spec.id}');
   }
 
+  /// Auto-scroll to the current level.
+  static const Duration _scrollDuration = Duration(milliseconds: 400);
+
   @override
   Widget build(BuildContext context) {
     final progress = context.watch<LevelProgressCubit>().state;
@@ -65,7 +68,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
             _Header(progress: progress),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(AppSpacing.md),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 720),
@@ -98,7 +101,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                                 ),
                             ],
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSpacing.md),
                         ],
                       ],
                     ),
@@ -121,7 +124,10 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
+      ),
       child: Row(
         children: [
           BackButton(onPressed: () => Navigator.of(context).pop()),
@@ -148,7 +154,7 @@ class _Header extends StatelessWidget {
                   '${progress.totalStars}/${progress.maxTotalStars}',
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
               ],
             ),
           ),

@@ -21,6 +21,9 @@ class LevelGoalChip extends StatelessWidget {
   bool get _isLowOnMoves =>
       movesLeft != null && movesLeft! <= LevelConstants.lowMovesWarning;
 
+  /// Goal progress bar tween.
+  static const Duration _progressTween = Duration(milliseconds: 300);
+
   @override
   Widget build(BuildContext context) {
     final accent = LevelGoalStyle.color(goal.type);
@@ -45,7 +48,7 @@ class LevelGoalChip extends StatelessWidget {
               borderRadius: BorderRadius.circular(4),
               child: TweenAnimationBuilder<double>(
                 tween: Tween(end: fraction),
-                duration: const Duration(milliseconds: 300),
+                duration: _progressTween,
                 builder: (_, v, _) => LinearProgressIndicator(
                   value: v,
                   minHeight: 6,
@@ -58,7 +61,10 @@ class LevelGoalChip extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             '$progress/${goal.target}',
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+            style: const TextStyle(
+              fontSize: AppTypography.caption,
+              fontWeight: FontWeight.w800,
+            ),
           ),
           if (moves != null) ...[
             const SizedBox(width: 10),
@@ -76,10 +82,16 @@ class _MovesBadge extends StatelessWidget {
   final int moves;
   final bool isLow;
 
+  /// Badge color change when moves run low.
+  static const Duration _colorShift = Duration(milliseconds: 200);
+
+  /// Scale bump each time a move is spent.
+  static const Duration _bump = Duration(milliseconds: 350);
+
   @override
   Widget build(BuildContext context) {
     final badge = AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
+      duration: _colorShift,
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
       decoration: BoxDecoration(
         color: isLow ? AppColors.danger : Colors.white12,
@@ -99,7 +111,7 @@ class _MovesBadge extends StatelessWidget {
     return TweenAnimationBuilder<double>(
       key: ValueKey(moves),
       tween: Tween(begin: 1.25, end: 1),
-      duration: const Duration(milliseconds: 350),
+      duration: _bump,
       curve: Curves.easeOutBack,
       builder: (_, s, child) => Transform.scale(scale: s, child: child),
       child: badge,

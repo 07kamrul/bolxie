@@ -41,6 +41,9 @@ class GameHud extends StatelessWidget {
 
   static const Duration _countUp = Duration(milliseconds: 350);
 
+  /// Cross-fade between classic and level HUD content.
+  static const Duration _modeSwitch = Duration(milliseconds: 200);
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
@@ -63,7 +66,7 @@ class GameHud extends StatelessWidget {
             Expanded(
               child: ValueListenableBuilder<int>(
                 valueListenable: game.score,
-                builder: (_, score, __) {
+                builder: (_, score, _) {
                   final isNewBest = bestScore > 0 && score > bestScore;
                   return Semantics(
                     liveRegion: true,
@@ -78,7 +81,7 @@ class GameHud extends StatelessWidget {
                             tween: IntTween(end: score),
                             duration: _countUp,
                             curve: Curves.easeOut,
-                            builder: (_, v, __) => Text(
+                            builder: (_, v, _) => Text(
                               '$v',
                               style: TextStyle(
                                 fontSize: scoreSize,
@@ -88,7 +91,7 @@ class GameHud extends StatelessWidget {
                           ),
                         ),
                         AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 200),
+                          duration: _modeSwitch,
                           child: _isLevelMode
                               ? ValueListenableBuilder<int>(
                                   key: const ValueKey('goal'),
@@ -109,7 +112,7 @@ class GameHud extends StatelessWidget {
                                       : 'BEST ${bestScore > score ? bestScore : score}',
                                   key: ValueKey(isNewBest),
                                   style: TextStyle(
-                                    fontSize: 12,
+                                    fontSize: AppTypography.caption,
                                     letterSpacing: 1.5,
                                     fontWeight: isNewBest
                                         ? FontWeight.w900
@@ -129,7 +132,7 @@ class GameHud extends StatelessWidget {
             ComboMeter(combo: game.combo),
             ValueListenableBuilder<bool>(
               valueListenable: hintReady,
-              builder: (_, ready, __) => IconButton(
+              builder: (_, ready, _) => IconButton(
                 onPressed: ready ? onHint : null,
                 iconSize: iconSize - 4,
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
@@ -142,7 +145,7 @@ class GameHud extends StatelessWidget {
             ),
             ValueListenableBuilder<bool>(
               valueListenable: game.canUndo,
-              builder: (_, canUndo, __) => IconButton(
+              builder: (_, canUndo, _) => IconButton(
                 onPressed: showUndo && canUndo ? onUndo : null,
                 iconSize: iconSize - 4,
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),

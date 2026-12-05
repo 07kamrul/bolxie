@@ -1,3 +1,4 @@
+import 'package:bloxie/core/theme/app_tokens.dart';
 import 'package:bloxie/core/theme/game_skin.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,7 +25,7 @@ class ThemeCard extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           gradient: LinearGradient(colors: [skin.bgTop, skin.bgBottom]),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppRadii.card),
           border: Border.all(
             color: isSelected ? skin.accent : Colors.white12,
             width: isSelected ? 3 : 1,

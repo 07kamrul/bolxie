@@ -1,4 +1,5 @@
 import 'package:bloxie/core/platform/platform_info.dart';
+import 'package:bloxie/core/theme/app_tokens.dart';
 import 'package:bloxie/features/common/constrained_content.dart';
 import 'package:bloxie/features/common/gradient_scaffold.dart';
 import 'package:bloxie/features/common/snack.dart';
@@ -19,7 +20,7 @@ class SettingsScreen extends StatelessWidget {
         listener: (context, s) => showSnack(context, s.message!),
         child: ConstrainedContent(
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppSpacing.md),
             children: [
               BlocBuilder<SettingsCubit, SettingsState>(
                 builder: (context, s) => Column(
@@ -107,7 +108,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpacing.lg),
               const Center(
                 child: Text(
                   'Bloxie 1.0.0',

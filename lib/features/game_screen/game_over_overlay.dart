@@ -36,6 +36,9 @@ class GameOverOverlay extends StatelessWidget {
   /// Confetti plays on a new best unless Reduce Motion is on.
   final bool showConfetti;
 
+  /// Final-score count-up animation.
+  static const Duration _scoreCountUp = Duration(milliseconds: 700);
+
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
@@ -55,14 +58,14 @@ class GameOverOverlay extends StatelessWidget {
                     fontWeight: FontWeight.w900,
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.md),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: TweenAnimationBuilder<int>(
                     tween: IntTween(begin: 0, end: score),
-                    duration: const Duration(milliseconds: 700),
+                    duration: _scoreCountUp,
                     curve: Curves.easeOutCubic,
-                    builder: (_, v, __) => Text(
+                    builder: (_, v, _) => Text(
                       '$v',
                       style: const TextStyle(
                         fontSize: 64,
@@ -78,7 +81,7 @@ class GameOverOverlay extends StatelessWidget {
                     color: Colors.white70,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -110,7 +113,7 @@ class GameOverOverlay extends StatelessWidget {
                     icon: const Icon(Icons.share),
                     label: const Text('SHARE SCORE'),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpacing.xs),
                 ],
                 TextButton(
                   onPressed: isBusy ? null : onHome,

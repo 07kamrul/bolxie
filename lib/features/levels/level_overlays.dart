@@ -49,7 +49,7 @@ class LevelIntroOverlay extends StatelessWidget {
                 color: Colors.white70,
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               spec.title,
               textAlign: TextAlign.center,
@@ -118,7 +118,7 @@ class LevelIntroOverlay extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           _StarsRow(count: i + 1, total: i + 1, size: 16),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: AppSpacing.sm),
                           Text('score ${t[i]}'),
                         ],
                       ),
@@ -149,7 +149,7 @@ class LevelIntroOverlay extends StatelessWidget {
                 ),
               ),
             ],
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.lg),
             FilledButton(onPressed: onStart, child: const Text('START')),
           ],
         ),
@@ -197,7 +197,7 @@ class LevelCompleteOverlay extends StatelessWidget {
           children: [
             if (worldCompleted)
               const Padding(
-                padding: EdgeInsets.only(bottom: 8),
+                padding: EdgeInsets.only(bottom: AppSpacing.sm),
                 child: Text(
                   'WORLD COMPLETE!',
                   style: TextStyle(
@@ -214,7 +214,7 @@ class LevelCompleteOverlay extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             _StarsRow(count: result.stars, size: 48, animate: animate),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               '${result.score}',
               style: const TextStyle(fontSize: 48, fontWeight: FontWeight.w900),
@@ -225,7 +225,7 @@ class LevelCompleteOverlay extends StatelessWidget {
                 label: 'NEW BEST',
                 color: AppColors.gold,
               ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             if (coinsEarned > 0)
               Row(
                 mainAxisSize: MainAxisSize.min,
@@ -243,7 +243,7 @@ class LevelCompleteOverlay extends StatelessWidget {
                 'Beat your best stars to earn more coins',
                 style: TextStyle(color: Colors.white70),
               ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.lg),
             if (hasNextLevel) ...[
               FilledButton(
                 onPressed: isBusy ? null : onNext,
@@ -313,7 +313,7 @@ class LevelFailedOverlay extends StatelessWidget {
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
             if (result.goalTarget > 0)
               _Card(
                 child: Column(
@@ -327,7 +327,7 @@ class LevelFailedOverlay extends StatelessWidget {
                         backgroundColor: Colors.white12,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.sm),
                     Text(
                       'Goal ${result.goalProgress} / ${result.goalTarget}'
                       '${isClose ? ' · so close!' : ''}',
@@ -336,12 +336,12 @@ class LevelFailedOverlay extends StatelessWidget {
                   ],
                 ),
               ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               'Score ${result.score}',
               style: const TextStyle(fontSize: 18, color: Colors.white70),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.lg),
             if (canAddMoves && onAddMoves != null) ...[
               FilledButton.icon(
                 onPressed: isBusy ? null : onAddMoves,
@@ -409,7 +409,10 @@ class _RuleBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = color ?? Colors.white70;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 10,
+        vertical: AppSpacing.xs,
+      ),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: c.withValues(alpha: 0.5)),
@@ -418,11 +421,11 @@ class _RuleBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 14, color: c),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpacing.xs),
           Text(
             label,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: AppTypography.caption,
               fontWeight: FontWeight.w700,
               color: c,
             ),
