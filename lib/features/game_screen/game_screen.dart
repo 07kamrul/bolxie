@@ -39,7 +39,9 @@ class GameScreen extends StatefulWidget {
   const GameScreen({this.level, this.resume = false, super.key});
 
   /// Level mode: goals, move limits and prefills come from [spec].
-  GameScreen.level(LevelSpec spec, {super.key}) : level = spec, resume = false;
+  const GameScreen.level(LevelSpec spec, {super.key})
+    : level = spec,
+      resume = false;
 
   final LevelSpec? level;
 
@@ -229,8 +231,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (!mounted) return;
     unawaited(sl<PrefsRepository>().clearSavedGame());
     sl<AdService>().recordGameOver();
-    if (state.score > _bestAtStart)
+    if (state.score > _bestAtStart) {
       unawaited(sl<AudioService>().play(Sfx.best));
+    }
     unawaited(
       sl<AnalyticsService>().gameOver(
         score: state.score,

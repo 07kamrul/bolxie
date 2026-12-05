@@ -13,8 +13,7 @@ GameSession sessionWith({
   List<ShapeDef?>? tray,
   int seed = 1,
 }) {
-  final s = GameSession(spawner: Spawner(random: Random(seed)));
-  s.restoreForTest(
+  return GameSession(spawner: Spawner(random: Random(seed)))..restoreForTest(
     GameState(
       board: board ?? BoardState.empty(),
       tray: List.unmodifiable(tray ?? [single, h2, v3]),
@@ -26,7 +25,6 @@ GameSession sessionWith({
       reviveUsed: false,
     ),
   );
-  return s;
 }
 
 void main() {
@@ -65,8 +63,7 @@ void main() {
   });
 
   test('tray refills once all three are placed', () {
-    final s = sessionWith(tray: [single, null, null]);
-    s.place(0, 0, 0);
+    final s = sessionWith(tray: [single, null, null])..place(0, 0, 0);
     expect(s.state.tray.where((e) => e != null).length, 3);
   });
 
@@ -81,15 +78,14 @@ void main() {
       'X.X.X.X.',
       '.X.X.X.X',
     ]);
-    final s = sessionWith(board: board, tray: [single, sq2, null]);
-    s.place(0, 0, 1);
+    final s = sessionWith(board: board, tray: [single, sq2, null])
+      ..place(0, 0, 1);
     // Checkerboard has no 2x2 hole, so sq2 can never fit.
     expect(s.state.isGameOver, isTrue);
   });
 
   test('undo restores the previous state once', () {
-    final s = sessionWith();
-    s.place(0, 0, 0);
+    final s = sessionWith()..place(0, 0, 0);
     expect(s.canUndo, isTrue);
     expect(s.undo(), isTrue);
     expect(s.state.board.isEmpty, isTrue);
@@ -101,8 +97,8 @@ void main() {
 
   test('revive clears a 3x3 area, resets game over, and is single use', () {
     final board = BoardState.fromRows(List.filled(8, 'XXXXXXXX'));
-    final s = sessionWith(board: board, tray: [sq2, null, null]);
-    s.forceGameOverForTest();
+    final s = sessionWith(board: board, tray: [sq2, null, null])
+      ..forceGameOverForTest();
     expect(s.state.isGameOver, isTrue);
     final cleared = s.revive();
     expect(cleared, isNotNull);

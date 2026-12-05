@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 /// An immutable block shape. Rotation is intentionally not supported.
 @immutable
 class ShapeDef {
-  ShapeDef._({
+  const ShapeDef._({
     required this.id,
     required this.rows,
     required this.cols,

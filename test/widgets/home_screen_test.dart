@@ -13,8 +13,9 @@ void main() {
 
   tearDown(sl.reset);
 
-  testWidgets('home menu builds with every app-level cubit provided',
-      (tester) async {
+  testWidgets('home menu builds with every app-level cubit provided', (
+    tester,
+  ) async {
     // Arrange
     tester.view
       ..physicalSize = const Size(390, 844)

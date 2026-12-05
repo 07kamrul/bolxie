@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:bloxie/core/constants/game_constants.dart';
 import 'package:flame/components.dart';
 import 'package:flutter/painting.dart';
@@ -33,7 +31,7 @@ class PopupLayer extends Component {
     final popup = _popups[_next];
     _next = (_next + 1) % _slots;
     popup.painter?.dispose();
-    popup.painter = TextPainter(
+    final painter = TextPainter(
       text: TextSpan(
         text: text,
         style: TextStyle(
@@ -46,6 +44,7 @@ class PopupLayer extends Component {
       textDirection: TextDirection.ltr,
     )..layout();
     popup
+      ..painter = painter
       ..age = 0
       ..x = x
       ..y = y;
@@ -73,9 +72,10 @@ class PopupLayer extends Component {
       final alpha = t < 0.6 ? 1.0 : (1 - (t - 0.6) / 0.4).clamp(0.0, 1.0);
       final rise = -60 * unit * t;
       _layerPaint.color = Color.fromRGBO(255, 255, 255, alpha);
-      canvas.saveLayer(null, _layerPaint);
-      canvas.translate(p.x, p.y + rise);
-      canvas.scale(pop);
+      canvas
+        ..saveLayer(null, _layerPaint)
+        ..translate(p.x, p.y + rise)
+        ..scale(pop);
       painter.paint(canvas, Offset(-painter.width / 2, -painter.height / 2));
       canvas.restore();
     }

@@ -23,7 +23,6 @@ import 'package:bloxie/game/logic/shape.dart';
 import 'package:bloxie/game/logic/spawner.dart';
 import 'package:bloxie/services/audio/audio_service.dart';
 import 'package:bloxie/services/audio/haptics_service.dart';
-import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/foundation.dart';
 
@@ -205,12 +204,10 @@ class BlockGame extends FlameGame {
   void _syncDanger() {
     final state = session.state;
     final moves = HintSolver.legalMoveCount(state.board, state.tray);
-    _board?.setDanger(
-      isDanger:
-          !state.isGameOver &&
-          moves > 0 &&
-          moves <= GameConstants.dangerMoveThreshold,
-    );
+    _board?.isDanger =
+        !state.isGameOver &&
+        moves > 0 &&
+        moves <= GameConstants.dangerMoveThreshold;
   }
 
   /// Attempts the placement; returns false if the move was invalid.
@@ -446,11 +443,12 @@ class BlockGame extends FlameGame {
       return;
     }
     final f = _shakeLeft / GameConstants.shakeSeconds;
-    canvas.save();
-    canvas.translate(
-      sin(_shakeLeft * 90) * _shakeAmplitude * f,
-      cos(_shakeLeft * 70) * _shakeAmplitude * f,
-    );
+    canvas
+      ..save()
+      ..translate(
+        sin(_shakeLeft * 90) * _shakeAmplitude * f,
+        cos(_shakeLeft * 70) * _shakeAmplitude * f,
+      );
     super.render(canvas);
     canvas.restore();
   }

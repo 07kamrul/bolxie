@@ -5,12 +5,6 @@ import 'package:flutter/foundation.dart';
 /// [blockerValue] for stone cells that only go away when their line clears.
 @immutable
 class BoardState {
-  BoardState._(this._cells);
-
-  /// Reserved cell value for blocker (stone) cells. Higher than any
-  /// colorIndex + 1 in every skin palette.
-  static const int blockerValue = 99;
-
   factory BoardState.empty() =>
       BoardState._(List<int>.filled(GameConstants.cellCount, 0));
 
@@ -25,6 +19,12 @@ class BoardState {
     }
     return BoardState._(cells);
   }
+
+  const BoardState._(this._cells);
+
+  /// Reserved cell value for blocker (stone) cells. Higher than any
+  /// colorIndex + 1 in every skin palette.
+  static const int blockerValue = 99;
 
   /// Rebuilds a board from [cells], or null if the length is wrong.
   static BoardState? fromCells(List<int> cells) =>

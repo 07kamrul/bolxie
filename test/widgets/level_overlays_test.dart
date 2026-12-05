@@ -5,7 +5,12 @@ import 'package:bloxie/game/levels/levels_catalog.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _sizes = [Size(320, 480), Size(390, 844), Size(844, 340), Size(1024, 768)];
+const _sizes = [
+  Size(320, 480),
+  Size(390, 844),
+  Size(844, 340),
+  Size(1024, 768),
+];
 
 const _won = LevelResult(
   levelId: 1,

@@ -13,8 +13,8 @@ class GameLayout {
   GameLayout(this.width, this.height) {
     isWide = height > 0 && width / height > wideAspect;
     final shortSide = min(width, height);
-    final margin = max(8.0, shortSide * 0.04);
-    final gap = max(8.0, shortSide * 0.025);
+    final margin = max<double>(8, shortSide * 0.04);
+    final gap = max<double>(8, shortSide * 0.025);
     this.margin = margin;
     this.gap = gap;
 
@@ -69,7 +69,7 @@ class GameLayout {
     final byWidth = (width - margin * 3) * 0.64;
     boardSize = max(0, min(min(byHeight, byWidth), maxBoardSize));
     final trayExtent = min(
-      max(0.0, width - margin * 3 - boardSize),
+      max<double>(0, width - margin * 3 - boardSize),
       boardSize * 0.7,
     );
     final totalWidth = boardSize + margin + trayExtent;
@@ -114,8 +114,8 @@ class GameLayout {
   /// [pad] extra around it.
   Rect slotHitRect(int slot, double pad) {
     final r = slotRect(slot).inflate(pad);
-    final dw = max(0.0, minHitExtent - r.width) / 2;
-    final dh = max(0.0, minHitExtent - r.height) / 2;
+    final dw = max<double>(0, minHitExtent - r.width) / 2;
+    final dh = max<double>(0, minHitExtent - r.height) / 2;
     return r.inflate(max(dw, dh));
   }
 

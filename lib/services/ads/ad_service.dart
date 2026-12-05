@@ -145,7 +145,7 @@ class AdMobAdService implements AdService {
     );
     try {
       await ad.show(
-        onUserEarnedReward: (_, __) {
+        onUserEarnedReward: (_, _) {
           earned = true;
           unawaited(_analytics.adRewarded(placement: placement));
         },

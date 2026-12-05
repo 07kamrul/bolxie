@@ -56,7 +56,8 @@ class BoardComponent extends Component {
   int _hintRow = 0;
   int _hintCol = 0;
 
-  bool _isDanger = false;
+  /// Whether the board pulses its "few moves left" warning.
+  bool isDanger = false;
   double _clock = 0;
   late final Paint _previewPaint = Paint()..style = PaintingStyle.fill;
   late final Paint _dangerPaint = Paint()
@@ -84,8 +85,7 @@ class BoardComponent extends Component {
   void _rebuildGridPicture() {
     _gridPicture?.dispose();
     final recorder = PictureRecorder();
-    final canvas = Canvas(recorder);
-    canvas.drawRRect(_panel, _panelPaint);
+    final canvas = Canvas(recorder)..drawRRect(_panel, _panelPaint);
     for (var r = 0; r < _cols; r++) {
       for (var c = 0; c < _cols; c++) {
         painter.drawEmpty(canvas, _layout.cellX(c), _layout.cellY(r));
@@ -120,8 +120,6 @@ class BoardComponent extends Component {
     _hintCol = col;
   }
 
-  void setDanger({required bool isDanger}) => _isDanger = isDanger;
-
   void onPlaced(ShapeDef shape, int row, int col) {
     for (var i = 0; i < shape.cellCount; i++) {
       _bounce[BoardState.indexOf(
@@ -152,7 +150,7 @@ class BoardComponent extends Component {
     _ghostShape = null;
     _preview = LineClearResult.none;
     _hintShape = null;
-    _isDanger = false;
+    isDanger = false;
   }
 
   @override
@@ -245,7 +243,7 @@ class BoardComponent extends Component {
   }
 
   void _renderDanger(Canvas canvas) {
-    if (!_isDanger) return;
+    if (!isDanger) return;
     _dangerPaint.color = AppColors.danger.withValues(
       alpha: 0.25 + 0.5 * _wave(2.5),
     );

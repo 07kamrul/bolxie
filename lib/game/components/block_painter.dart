@@ -75,16 +75,18 @@ class BlockPainter {
   static const int stoneIndex = 98;
 
   void _enter(Canvas canvas, double x, double y, double scale) {
-    canvas.save();
-    canvas.translate(x + cell / 2, y + cell / 2);
+    canvas
+      ..save()
+      ..translate(x + cell / 2, y + cell / 2);
     if (scale != 1) canvas.scale(scale);
     canvas.translate(-cell / 2, -cell / 2);
   }
 
   void drawEmpty(Canvas canvas, double x, double y) {
     _enter(canvas, x, y, 1);
-    canvas.drawRRect(_rrect, _emptyPaint);
-    canvas.restore();
+    canvas
+      ..drawRRect(_rrect, _emptyPaint)
+      ..restore();
   }
 
   void drawBlock(
@@ -95,8 +97,9 @@ class BlockPainter {
     double scale = 1,
   }) {
     _enter(canvas, x, y, scale);
-    canvas.drawRRect(_rrect, _fills[colorIndex % _fills.length]);
-    canvas.drawRRect(_highlight, _highlightPaint);
+    canvas
+      ..drawRRect(_rrect, _fills[colorIndex % _fills.length])
+      ..drawRRect(_highlight, _highlightPaint);
     if (hasPatterns) {
       canvas.drawPath(_patterns[colorIndex % _patterns.length], _patternPaint);
     }
@@ -140,9 +143,10 @@ class BlockPainter {
   /// Grey cracked stone for blocker cells.
   void drawStone(Canvas canvas, double x, double y, {double scale = 1}) {
     _enter(canvas, x, y, scale);
-    canvas.drawRRect(_rrect, _stonePaint);
-    canvas.drawPath(_crack, _crackPaint);
-    canvas.restore();
+    canvas
+      ..drawRRect(_rrect, _stonePaint)
+      ..drawPath(_crack, _crackPaint)
+      ..restore();
   }
 
   /// Draws [colorIndex], routing [stoneIndex] to [drawStone].
@@ -162,16 +166,18 @@ class BlockPainter {
 
   void drawGhost(Canvas canvas, double x, double y) {
     _enter(canvas, x, y, 1);
-    canvas.drawRRect(_rrect, _ghostPaint);
-    canvas.restore();
+    canvas
+      ..drawRRect(_rrect, _ghostPaint)
+      ..restore();
   }
 
   /// Solid [color] overlay on a block (used for the clear flash).
   void drawFlash(Canvas canvas, double x, double y, double scale, Color color) {
     _enter(canvas, x, y, scale);
     _overlay.color = color;
-    canvas.drawRRect(_rrect, _overlay);
-    canvas.restore();
+    canvas
+      ..drawRRect(_rrect, _overlay)
+      ..restore();
   }
 
   /// Draws [shape] with its center at ([cx], [cy]); cell spacing is

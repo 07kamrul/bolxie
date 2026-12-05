@@ -6,12 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final t0 = DateTime(2026, 1, 1, 12);
 
-  InterstitialPolicy make({int seed = 1}) => InterstitialPolicy(
-    random: Random(seed),
-    minGameOvers: 3,
-    maxGameOvers: 4,
-    cooldown: const Duration(seconds: 120),
-  );
+  InterstitialPolicy make({int seed = 1}) =>
+      InterstitialPolicy(random: Random(seed));
 
   void gameOvers(InterstitialPolicy p, int n) {
     for (var i = 0; i < n; i++) {
